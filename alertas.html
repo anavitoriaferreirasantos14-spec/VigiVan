@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>VigiVan - Central de Alertas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style> body { font-family: 'Inter', sans-serif; } </style>
+    <meta name="theme-color" content="#09090b">
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="mobile.css">
+</head>
+<body id="corpoPagina" class="bg-zinc-950 text-slate-100 min-h-screen flex flex-col md:flex-row transition-colors duration-300">
+
+    <!-- SIDEBAR -->
+    <aside id="sidebarMenu" class="w-full md:w-72 bg-black/90 border-r border-zinc-800/80 p-6 flex flex-col justify-between shrink-0 shadow-2xl transition-colors duration-300">
+        <div class="space-y-8">
+            <div class="w-full flex items-center justify-center">
+                <img src="logo2.png" alt="Logo VigiVan" class="w-full h-auto object-contain">
+            </div>
+
+            <nav class="space-y-2">
+                <a href="painel.html" class="flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-zinc-400 hover:text-amber-400 hover:bg-zinc-900/50 font-medium text-sm transition-all">
+                    <i data-lucide="home" class="w-5 h-5"></i>
+                    <span>Início</span>
+                </a>
+                <a href="sensores.html" class="flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-zinc-400 hover:text-amber-400 hover:bg-zinc-900/50 font-medium text-sm transition-all">
+                    <i data-lucide="radar" class="w-5 h-5"></i>
+                    <span>Sensores</span>
+                </a>
+                <a href="cameras.html" class="flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-zinc-400 hover:text-amber-400 hover:bg-zinc-900/50 font-medium text-sm transition-all">
+                    <i data-lucide="video" class="w-5 h-5"></i>
+                    <span>Câmeras IP</span>
+                </a>
+                <a href="perfil.html" class="flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-zinc-400 hover:text-amber-400 hover:bg-zinc-900/50 font-medium text-sm transition-all">
+                    <i data-lucide="user" class="w-5 h-5"></i>
+                    <span>Meu Perfil</span>
+                </a>
+                <a href="alertas.html" class="flex items-center gap-3.5 px-4 py-3.5 rounded-2xl bg-amber-400 text-black font-bold text-sm shadow-lg shadow-amber-400/20 transition-all">
+                    <i data-lucide="bell" class="w-5 h-5"></i>
+                    <span>Alertas</span>
+                </a>
+                <a href="config.html" class="flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-zinc-400 hover:text-amber-400 hover:bg-zinc-900/50 font-medium text-sm transition-all">
+                    <i data-lucide="settings" class="w-5 h-5"></i>
+                    <span>Configurações</span>
+                </a>
+                <a href="ajuda.html" class="flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-zinc-400 hover:text-amber-400 hover:bg-zinc-900/50 font-medium text-sm transition-all">
+                    <i data-lucide="help-circle" class="w-5 h-5"></i>
+                    <span>Ajuda</span>
+                </a>
+            </nav>
+        </div>
+        <div class="pt-6 border-t border-zinc-800/50 text-center">
+            <a href="painel.html" class="inline-flex items-center gap-2 text-xs text-zinc-400 hover:text-amber-400 transition-colors">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i> Voltar ao Painel
+            </a>
+        </div>
+    </aside>
+
+    <!-- CONTEÚDO -->
+    <main class="flex-1 p-6 md:p-10 max-w-4xl mx-auto w-full space-y-6">
+        <header class="pb-6 border-b border-zinc-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <h2 class="text-2xl md:text-3xl font-extrabold text-white">Central de Alertas</h2>
+                <p class="text-xs text-zinc-400 mt-1">Histórico integrado de ocorrências dos sensores e capturas de câmeras.</p>
+            </div>
+            
+            <div class="flex items-center gap-3">
+                <button id="btnModoSelecao" onclick="alternarModoSelecao()" class="bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-700 text-xs font-semibold px-3.5 py-2 rounded-xl transition-all cursor-pointer flex items-center gap-1.5">
+                    <i data-lucide="check-square" class="w-3.5 h-3.5 text-amber-400"></i> <span id="textoBtnSelecao">Selecionar Itens</span>
+                </button>
+
+                <button id="btnDeletarSelecionados" onclick="abrirModalConfirmacaoSelecao()" class="hidden bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 text-xs font-semibold px-3.5 py-2 rounded-xl transition-all cursor-pointer flex items-center gap-1.5">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> <span id="textoBotaoApagar">Apagar (0)</span>
+                </button>
+
+                <span class="bg-emerald-500/10 text-emerald-500 border border-emerald-500/30 text-xs px-3.5 py-2 rounded-xl font-semibold flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Sistema Ativo
+                </span>
+            </div>
+        </header>
+
+        <!-- BARRA DE FERRAMENTAS E FILTROS -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-800 pb-4">
+            <div class="flex items-center gap-2 flex-wrap">
+                <button onclick="filtrarAlertas('todos')" id="btnFiltroTodos" class="bg-amber-400 text-black text-xs font-extrabold px-4 py-2 rounded-xl transition-all cursor-pointer">
+                    Todos
+                </button>
+                <button onclick="filtrarAlertas('sensor')" id="btnFiltroSensor" class="bg-zinc-900 hover:bg-zinc-800 text-zinc-400 text-xs font-bold px-4 py-2 rounded-xl transition-all cursor-pointer border border-zinc-800">
+                    Sensores
+                </button>
+                <button onclick="filtrarAlertas('camera')" id="btnFiltroCamera" class="bg-zinc-900 hover:bg-zinc-800 text-zinc-400 text-xs font-bold px-4 py-2 rounded-xl transition-all cursor-pointer border border-zinc-800">
+                    Câmeras
+                </button>
+            </div>
+
+            <label id="containerSelecionarTodos" class="hidden items-center gap-2 text-xs font-bold text-zinc-400 cursor-pointer bg-zinc-900 px-3.5 py-2 rounded-xl border border-zinc-800 hover:text-white transition-colors">
+                <input type="checkbox" id="checkboxSelecionarTodos" onchange="alternarSelecionarTodos(this)" class="w-4 h-4 rounded accent-amber-400 cursor-pointer">
+                <span>Selecionar Todos</span>
+            </label>
+        </div>
+
+        <!-- LISTA DINÂMICA DE ALERTAS -->
+        <div id="listaAlertasContainer" class="space-y-3 text-white">
+            <!-- Preenchido via JavaScript -->
+        </div>
+    </main>
+
+    <!-- MODAL CUSTOMIZADO DE CONFIRMAÇÃO DE EXCLUSÃO -->
+    <div id="modalConfirmacao" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-3xl max-w-sm w-full p-6 space-y-5 shadow-2xl relative overflow-hidden text-white text-center">
+            <div class="absolute top-0 left-0 right-0 h-1.5 bg-red-500"></div>
+
+            <div class="w-14 h-14 bg-red-500/10 border border-red-500/30 rounded-2xl flex items-center justify-center mx-auto text-red-400 mb-1">
+                <i data-lucide="alert-triangle" class="w-7 h-7"></i>
+            </div>
+
+            <div class="space-y-1.5">
+                <h3 class="text-base font-extrabold text-white">Apagar Itens Selecionados?</h3>
+                <p id="textoModalConfirmacao" class="text-xs text-zinc-400 leading-relaxed">
+                    Deseja realmente remover os registros selecionados do histórico?
+                </p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 pt-2">
+                <button type="button" onclick="fecharModalConfirmacao()" class="bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-bold text-xs py-3 rounded-xl transition-all cursor-pointer">
+                    Cancelar
+                </button>
+                <button type="button" onclick="executarExclusaoSelecionados()" class="bg-red-500 hover:bg-red-400 text-white font-extrabold text-xs py-3 rounded-xl shadow-lg transition-all cursor-pointer">
+                    Sim, Apagar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE VISUALIZAÇÃO DE FOTO DA CÂMERA -->
+    <div id="modalVisualizarFoto" class="fixed inset-0 bg-black/90 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl relative overflow-hidden text-white">
+            <div class="absolute top-0 left-0 right-0 h-1.5 bg-amber-400"></div>
+
+            <div class="flex items-center justify-between pt-1">
+                <h3 id="tituloModalFoto" class="text-sm font-extrabold text-white flex items-center gap-2">
+                    <i data-lucide="camera" class="w-4 h-4 text-amber-400"></i> Visualização de Captura
+                </h3>
+                <button onclick="fecharModalFoto()" class="text-zinc-400 hover:text-white cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="relative w-full h-64 bg-black rounded-2xl overflow-hidden border border-zinc-800 flex items-center justify-center shadow-inner">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/30 z-10"></div>
+                <div class="absolute inset-0 flex flex-col items-center justify-center text-zinc-500 z-0 space-y-2">
+                    <i data-lucide="video" class="w-16 h-16 text-zinc-700"></i>
+                    <span class="text-xs font-mono tracking-widest text-zinc-400">IMAGEM REGISTRADA EM HD</span>
+                </div>
+                <div class="absolute bottom-3 left-3 right-3 z-20 flex items-center justify-between text-[11px] text-zinc-300 font-mono">
+                    <span id="infoVanFoto" class="bg-black/70 px-2.5 py-1 rounded-lg backdrop-blur-sm border border-zinc-800">Van 01 • Ciano</span>
+                    <span id="infoDataFoto" class="bg-black/70 px-2.5 py-1 rounded-lg backdrop-blur-sm border border-zinc-800">18/11/2026, 18:11</span>
+                </div>
+            </div>
+
+            <p id="descModalFoto" class="text-xs text-zinc-400 text-center"></p>
+
+            <button type="button" onclick="fecharModalFoto()" class="w-full bg-amber-400 hover:bg-amber-300 text-black font-extrabold text-xs py-3 rounded-xl transition-all cursor-pointer">
+                Fechar Visualização
+            </button>
+        </div>
+    </div>
+
+    <script src="transicao.js"></script>
+    <script src="navegacao-mobile.js"></script>
+
+    <script>
+        const CORES_FROTA = [
+            { nome: 'Ciano', hex: '#00fdfd', bg: 'rgba(0, 253, 253, 0.15)', border: 'rgba(0, 253, 253, 0.5)' },
+            { nome: 'Azul', hex: '#38bdf8', bg: 'rgba(56, 189, 248, 0.15)', border: 'rgba(56, 189, 248, 0.5)' },
+            { nome: 'Branco', hex: '#f4f4f5', bg: 'rgba(244, 244, 245, 0.15)', border: 'rgba(244, 244, 245, 0.5)' },
+            { nome: 'Roxo', hex: '#a78bfa', bg: 'rgba(167, 139, 250, 0.15)', border: 'rgba(167, 139, 250, 0.5)' },
+            { nome: 'Laranja', hex: '#fb923c', bg: 'rgba(251, 146, 60, 0.15)', border: 'rgba(251, 146, 60, 0.5)' },
+            { nome: 'Rosa', hex: '#f472b6', bg: 'rgba(244, 114, 182, 0.15)', border: 'rgba(244, 114, 182, 0.5)' },
+            { nome: 'Marrom', hex: '#b45309', bg: 'rgba(180, 83, 9, 0.15)', border: 'rgba(180, 83, 9, 0.5)' },
+        ];
+
+        let filtroAtual = 'todos';
+        let modoSelecaoAtivo = false;
+        let idsSelecionados = [];
+        let listaPlacas = [];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+
+            listaPlacas = JSON.parse(localStorage.getItem('frotaPlacasVigiVan')) || ['ABC1D23', 'XYZ9K87'];
+            carregarAlertas();
+
+            const temaSalvo = localStorage.getItem('temaApp') || 'escuro';
+            if (temaSalvo === 'claro') {
+                document.getElementById('corpoPagina').className = "bg-slate-100 text-slate-900 min-h-screen flex flex-col md:flex-row transition-colors duration-300";
+                document.getElementById('sidebarMenu').className = "w-full md:w-72 bg-white border-r border-slate-200 p-6 flex flex-col justify-between shrink-0 shadow-xl transition-colors duration-300";
+            }
+        });
+
+        function obterCorVan(textoAlerta) {
+            if (textoAlerta.includes('Geral da Frota')) {
+                return {
+                    nome: 'Geral',
+                    hex: '#fbbf24',
+                    bg: 'rgba(251, 191, 36, 0.15)',
+                    border: 'rgba(251, 191, 36, 0.5)'
+                };
+            }
+
+            let idx = 0;
+            for (let i = 0; i < listaPlacas.length; i++) {
+                if (textoAlerta.includes(listaPlacas[i])) {
+                    idx = i;
+                    break;
+                }
+            }
+            return CORES_FROTA[idx % CORES_FROTA.length];
+        }
+
+        function carregarAlertas() {
+            const container = document.getElementById('listaAlertasContainer');
+            container.innerHTML = '';
+
+            let alertas = JSON.parse(localStorage.getItem('listaAlertasVigiVan')) || [];
+
+            const alertasFiltrados = alertas.filter(item => {
+                if (filtroAtual === 'todos') return true;
+                if (filtroAtual === 'sensor') return item.tipo === 'sensor';
+                if (filtroAtual === 'camera') return item.tipo === 'camera';
+            });
+
+            if (alertasFiltrados.length === 0) {
+                container.innerHTML = `<div class="bg-zinc-900 border border-zinc-800 p-8 rounded-2xl text-center text-zinc-400 text-xs">Nenhum registro ou alerta encontrado no histórico.</div>`;
+                atualizarBotoesAcao();
+                if (typeof lucide !== 'undefined') lucide.createIcons();
+                return;
+            }
+
+            alertasFiltrados.forEach(alerta => {
+                const corVan = obterCorVan(alerta.titulo + ' ' + alerta.descricao);
+                
+                let iconeHtml = `<i data-lucide="${alerta.icone || 'bell'}" class="w-5 h-5"></i>`;
+                let cliqueFoto = '';
+
+                if (alerta.tipo === 'camera') {
+                    iconeHtml = `<i data-lucide="camera" class="w-5 h-5"></i>`;
+                    cliqueFoto = `onclick='abrirVisualizacaoFoto(${JSON.stringify(alerta)})'`;
+                } else if (alerta.titulo.includes('Modo Rota')) {
+                    iconeHtml = `<i data-lucide="truck" class="w-5 h-5"></i>`;
+                } else if (alerta.titulo.includes('Vigília') || alerta.titulo.includes('Armada')) {
+                    iconeHtml = `<i data-lucide="shield" class="w-5 h-5"></i>`;
+                } else if (alerta.titulo.includes('Desarmado')) {
+                    iconeHtml = `<i data-lucide="shield-off" class="w-5 h-5"></i>`;
+                } else if (alerta.titulo.includes('Seguro')) {
+                    iconeHtml = `<i data-lucide="shield-check" class="w-5 h-5"></i>`;
+                }
+
+                const estaMarcado = idsSelecionados.includes(alerta.id);
+                const checkboxHtml = modoSelecaoAtivo ? `
+                    <input type="checkbox" value="${alerta.id}" ${estaMarcado ? 'checked' : ''} onchange="alternarSelecaoItem(${alerta.id})" class="w-4 h-4 rounded accent-amber-400 cursor-pointer shrink-0">
+                ` : '';
+
+                const card = `
+                    <div class="bg-zinc-900/90 border ${estaMarcado && modoSelecaoAtivo ? 'border-amber-400 bg-amber-400/5' : 'border-zinc-800'} rounded-2xl p-4 flex items-center justify-between gap-4 shadow-lg transition-all">
+                        <div class="flex items-center gap-3.5 flex-1">
+                            ${checkboxHtml}
+                            
+                            <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border" style="background-color: ${corVan.bg}; border-color: ${corVan.border}; color: ${corVan.hex};">
+                                ${iconeHtml}
+                            </div>
+                            
+                            <div class="flex-1 ${alerta.tipo === 'camera' && !modoSelecaoAtivo ? 'cursor-pointer' : ''}" ${!modoSelecaoAtivo ? cliqueFoto : ''}>
+                                <div class="flex items-center gap-2">
+                                    <p class="text-xs font-bold text-white hover:text-amber-400 transition-colors">${alerta.titulo}</p>
+                                    <span class="text-[9px] font-bold px-2 py-0.5 rounded border" style="background-color: ${corVan.bg}; border-color: ${corVan.border}; color: ${corVan.hex};">${corVan.nome}</span>
+                                    ${alerta.tipo === 'camera' && !modoSelecaoAtivo ? '<span class="text-[9px] font-extrabold bg-blue-500/20 text-blue-400 border border-blue-500/30 px-2 py-0.5 rounded-md">VER FOTO</span>' : ''}
+                                </div>
+                                <p class="text-[11px] text-zinc-400 mt-0.5">${alerta.descricao}</p>
+                            </div>
+                        </div>
+
+                        <span class="text-[10px] text-zinc-500 font-mono shrink-0 bg-black/40 px-2.5 py-1 rounded-lg border border-zinc-800/80">${alerta.data}</span>
+                    </div>
+                `;
+                container.innerHTML += card;
+            });
+
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+            atualizarBotoesAcao();
+        }
+
+        function alternarModoSelecao() {
+            modoSelecaoAtivo = !modoSelecaoAtivo;
+            const btnSelecao = document.getElementById('btnModoSelecao');
+            const textoBtn = document.getElementById('textoBtnSelecao');
+            const containerTodos = document.getElementById('containerSelecionarTodos');
+
+            if (modoSelecaoAtivo) {
+                btnSelecao.className = "bg-amber-400 text-black text-xs font-bold px-3.5 py-2 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 shadow-md";
+                textoBtn.innerText = "Cancelar Seleção";
+                containerTodos.classList.remove('hidden');
+                containerTodos.classList.add('flex');
+            } else {
+                btnSelecao.className = "bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-700 text-xs font-semibold px-3.5 py-2 rounded-xl transition-all cursor-pointer flex items-center gap-1.5";
+                textoBtn.innerText = "Selecionar Itens";
+                containerTodos.classList.add('hidden');
+                containerTodos.classList.remove('flex');
+                idsSelecionados = [];
+            }
+            carregarAlertas();
+        }
+
+        function filtrarAlertas(tipo) {
+            filtroAtual = tipo;
+            document.getElementById('btnFiltroTodos').className = tipo === 'todos' ? "bg-amber-400 text-black text-xs font-extrabold px-4 py-2 rounded-xl transition-all cursor-pointer" : "bg-zinc-900 hover:bg-zinc-800 text-zinc-400 text-xs font-bold px-4 py-2 rounded-xl transition-all cursor-pointer border border-zinc-800";
+            document.getElementById('btnFiltroSensor').className = tipo === 'sensor' ? "bg-amber-400 text-black text-xs font-extrabold px-4 py-2 rounded-xl transition-all cursor-pointer" : "bg-zinc-900 hover:bg-zinc-800 text-zinc-400 text-xs font-bold px-4 py-2 rounded-xl transition-all cursor-pointer border border-zinc-800";
+            document.getElementById('btnFiltroCamera').className = tipo === 'camera' ? "bg-amber-400 text-black text-xs font-extrabold px-4 py-2 rounded-xl transition-all cursor-pointer" : "bg-zinc-900 hover:bg-zinc-800 text-zinc-400 text-xs font-bold px-4 py-2 rounded-xl transition-all cursor-pointer border border-zinc-800";
+            carregarAlertas();
+        }
+
+        function alternarSelecaoItem(id) {
+            const index = idsSelecionados.indexOf(id);
+            if (index > -1) {
+                idsSelecionados.splice(index, 1);
+            } else {
+                idsSelecionados.push(id);
+            }
+            carregarAlertas();
+        }
+
+        function alternarSelecionarTodos(masterCheckbox) {
+            let alertas = JSON.parse(localStorage.getItem('listaAlertasVigiVan')) || [];
+            const visiveis = alertas.filter(item => {
+                if (filtroAtual === 'todos') return true;
+                if (filtroAtual === 'sensor') return item.tipo === 'sensor';
+                if (filtroAtual === 'camera') return item.tipo === 'camera';
+            });
+
+            if (masterCheckbox.checked) {
+                idsSelecionados = visiveis.map(item => item.id);
+            } else {
+                idsSelecionados = [];
+            }
+            carregarAlertas();
+        }
+
+        function atualizarBotoesAcao() {
+            const btnDeletar = document.getElementById('btnDeletarSelecionados');
+            const textoApagar = document.getElementById('textoBotaoApagar');
+            textoApagar.innerText = `Apagar (${idsSelecionados.length})`;
+
+            if (modoSelecaoAtivo && idsSelecionados.length > 0) {
+                btnDeletar.classList.remove('hidden');
+            } else {
+                btnDeletar.classList.add('hidden');
+                document.getElementById('checkboxSelecionarTodos').checked = false;
+            }
+        }
+
+        function abrirModalConfirmacaoSelecao() {
+            if (idsSelecionados.length === 0) return;
+            document.getElementById('textoModalConfirmacao').innerText = `Deseja realmente apagar os ${idsSelecionados.length} registro(s) selecionado(s)?`;
+            document.getElementById('modalConfirmacao').classList.remove('hidden');
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function fecharModalConfirmacao() {
+            document.getElementById('modalConfirmacao').classList.add('hidden');
+        }
+
+        function executarExclusaoSelecionados() {
+            let alertas = JSON.parse(localStorage.getItem('listaAlertasVigiVan')) || [];
+            const novaLista = alertas.filter(item => !idsSelecionados.includes(item.id));
+            
+            localStorage.setItem('listaAlertasVigiVan', JSON.stringify(novaLista));
+            idsSelecionados = [];
+            modoSelecaoAtivo = false;
+            
+            document.getElementById('btnModoSelecao').className = "bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-700 text-xs font-semibold px-3.5 py-2 rounded-xl transition-all cursor-pointer flex items-center gap-1.5";
+            document.getElementById('textoBtnSelecao').innerText = "Selecionar Itens";
+            document.getElementById('containerSelecionarTodos').classList.add('hidden');
+            document.getElementById('containerSelecionarTodos').classList.remove('flex');
+
+            fecharModalConfirmacao();
+            carregarAlertas();
+        }
+
+        function abrirVisualizacaoFoto(alerta) {
+            if (modoSelecaoAtivo) return;
+            document.getElementById('tituloModalFoto').innerHTML = `<i data-lucide="camera" class="w-4 h-4 text-amber-400"></i> ${alerta.titulo}`;
+            document.getElementById('descModalFoto').innerText = alerta.descricao;
+            document.getElementById('infoDataFoto').innerText = alerta.data;
+            document.getElementById('modalVisualizarFoto').classList.remove('hidden');
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function fecharModalFoto() {
+            document.getElementById('modalVisualizarFoto').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>

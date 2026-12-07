@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>VigiVan - Meu Perfil</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <meta name="theme-color" content="#09090b">
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="mobile.css">
+    <style> 
+        body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; } 
+    </style>
+</head>
+<body id="corpoPagina" class="bg-zinc-950 text-slate-100 min-h-screen flex flex-col md:flex-row pb-24 md:pb-0 transition-colors duration-300">
+
+    <!-- CABEÇALHO MOBILE (Aparece só no celular) -->
+    <header class="md:hidden sticky top-0 z-40 bg-black/95 backdrop-blur-md border-b border-zinc-800/80 px-4 py-3 flex items-center justify-between">
+        <img src="logo2.png" alt="Logo VigiVan" class="h-8 w-auto object-contain">
+        <div class="flex items-center gap-2">
+            <a href="config.html" class="p-2 rounded-xl bg-zinc-900 text-zinc-400 hover:text-amber-400 border border-zinc-800">
+                <i data-lucide="settings" class="w-4 h-4"></i>
+            </a>
+            <a href="ajuda.html" class="p-2 rounded-xl bg-zinc-900 text-zinc-400 hover:text-amber-400 border border-zinc-800">
+                <i data-lucide="help-circle" class="w-4 h-4"></i>
+            </a>
+        </div>
+    </header>
+
+    <!-- SIDEBAR DESKTOP (Escondida no celular, visível no PC) -->
+    <aside id="sidebarMenu" class="hidden md:flex w-72 bg-black/90 border-r border-zinc-800/80 p-6 flex-col justify-between shrink-0 shadow-2xl">
+        <div class="space-y-8">
+            <div class="w-full flex items-center justify-center">
+                <img src="logo2.png" alt="Logo VigiVan" class="w-full h-auto object-contain">
+            </div>
+
+            <nav class="space-y-2">
+                <a href="painel.html" class="flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-zinc-400 hover:text-amber-400 hover:bg-zinc-900/50 font-medium text-sm transition-all">
+                    <i data-lucide="home" class="w-5 h-5"></i>
+                    <span>Início</span>
+                </a>
+                <a href="sensores.html" class="flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-zinc-400 hover:text-amber-400 hover:bg-zinc-900/50 font-medium text-sm transition-all">
+                    <i data-lucide="radar" class="w-5 h-5"></i>
+                    <span>Sensores</span>
+                </a>
+                <a href="cameras.html" class="flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-zinc-400 hover:text-amber-400 hover:bg-zinc-900/50 font-medium text-sm transition-all">
+                    <i data-lucide="video" class="w-5 h-5"></i>
+                    <span>Câmeras IP</span>
+                </a>
+                <a href="perfil.html" class="flex items-center gap-3.5 px-4 py-3.5 rounded-2xl bg-amber-400 text-black font-bold text-sm shadow-lg shadow-amber-400/20 transition-all">
+                    <i data-lucide="user" class="w-5 h-5"></i>
+                    <span>Meu Perfil</span>
+                </a>
+                <a href="alertas.html" class="flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-zinc-400 hover:text-amber-400 hover:bg-zinc-900/50 font-medium text-sm transition-all">
+                    <i data-lucide="bell" class="w-5 h-5"></i>
+                    <span>Alertas</span>
+                </a>
+                <a href="config.html" class="flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-zinc-400 hover:text-amber-400 hover:bg-zinc-900/50 font-medium text-sm transition-all">
+                    <i data-lucide="settings" class="w-5 h-5"></i>
+                    <span>Configurações</span>
+                </a>
+                <a href="ajuda.html" class="flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-zinc-400 hover:text-amber-400 hover:bg-zinc-900/50 font-medium text-sm transition-all">
+                    <i data-lucide="help-circle" class="w-5 h-5"></i>
+                    <span>Ajuda</span>
+                </a>
+            </nav>
+        </div>
+        <div class="pt-6 border-t border-zinc-800/50 text-center">
+            <a href="painel.html" class="inline-flex items-center gap-2 text-xs text-zinc-400 hover:text-amber-400 transition-colors">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i> Voltar ao Painel
+            </a>
+        </div>
+    </aside>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="flex-1 p-4 sm:p-6 md:p-10 max-w-3xl mx-auto w-full space-y-5">
+        <header class="pb-4 border-b border-zinc-800/60">
+            <h2 class="text-xl md:text-3xl font-extrabold text-white">Meu Perfil</h2>
+            <p class="text-xs text-zinc-400 mt-1">Gerencie sua foto e dados de identificação.</p>
+        </header>
+
+        <!-- FOTO DE PERFIL -->
+        <div class="bg-zinc-900/90 border border-zinc-800 rounded-3xl p-5 flex flex-col sm:flex-row items-center gap-5 shadow-xl text-white">
+            <div id="previewFotoContainer" class="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-zinc-800 border-2 border-amber-400/60 flex items-center justify-center overflow-hidden shadow-lg shrink-0">
+                <i data-lucide="user" id="iconeAnonimo" class="w-12 h-12 text-zinc-500"></i>
+                <img id="imgFotoReal" src="" alt="Foto Perfil" class="w-full h-full object-cover hidden">
+            </div>
+
+            <div class="space-y-3 text-center sm:text-left flex-1">
+                <h3 class="text-base sm:text-lg font-bold" id="nomeExibicaoPerfil">Tio(a) Motorista</h3>
+                <p class="text-xs text-zinc-400">Envie uma foto sua para o perfil ou deixe o avatar anônimo padrão.</p>
+                
+                <div class="flex flex-wrap justify-center sm:justify-start gap-2">
+                    <label class="bg-zinc-800 active:scale-95 text-white text-xs font-semibold px-4 py-2.5 rounded-xl cursor-pointer transition-all border border-zinc-700 flex items-center gap-2">
+                        <i data-lucide="upload" class="w-3.5 h-3.5 text-amber-400"></i>
+                        <span>Escolher Foto</span>
+                        <input type="file" id="inputFotoArquivo" accept="image/*" class="hidden" onchange="carregarFoto(event)">
+                    </label>
+                    <button type="button" onclick="removerFoto()" class="bg-red-500/10 active:scale-95 text-red-400 text-xs font-semibold px-3 py-2.5 rounded-xl transition-all border border-red-500/20 cursor-pointer">
+                        Usar Anônimo
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- FORMULÁRIO DE DADOS -->
+        <div class="bg-zinc-900/90 border border-zinc-800 rounded-3xl p-5 space-y-4 shadow-xl text-white">
+            <h3 class="text-sm font-bold text-amber-400 flex items-center gap-2">
+                <i data-lucide="file-text" class="w-4 h-4"></i> Informações Cadastrais
+            </h3>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-medium text-zinc-400 mb-1">Nome Completo</label>
+                    <input type="text" id="perfilNome" value="Motorista VigiVan" class="w-full bg-black/60 border border-zinc-800 rounded-xl px-4 py-3 text-base sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-zinc-400 mb-1">E-mail</label>
+                    <input type="email" id="perfilEmail" value="motorista@vigivan.com" class="w-full bg-black/60 border border-zinc-800 rounded-xl px-4 py-3 text-base sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-zinc-400 mb-1">WhatsApp / Telefone</label>
+                    <input type="tel" id="perfilTel" value="(11) 99999-9999" class="w-full bg-black/60 border border-zinc-800 rounded-xl px-4 py-3 text-base sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-zinc-400 mb-1">Placa da Van</label>
+                    <input type="text" id="perfilPlaca" value="ABC1D23" maxlength="7" class="w-full bg-black/60 border border-zinc-800 rounded-xl px-4 py-3 text-base sm:text-sm font-mono text-amber-400 uppercase focus:outline-none focus:ring-2 focus:ring-amber-500">
+                </div>
+            </div>
+
+            <button type="button" onclick="salvarPerfil()" class="w-full bg-amber-400 active:scale-[0.98] text-black font-extrabold text-sm py-4 px-4 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 mt-2 cursor-pointer">
+                <i data-lucide="check" class="w-4 h-4"></i> Salvar Alterações
+            </button>
+        </div>
+    </main>
+
+    <!-- BARRA DE NAVEGAÇÃO INFERIOR MOBILE (Estilo App Nativo) -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-black/95 backdrop-blur-lg border-t border-zinc-800/90 px-2 py-2 flex items-center justify-around shadow-2xl">
+        <a href="painel.html" class="flex flex-col items-center justify-center gap-1 py-1 px-3 text-zinc-400 hover:text-amber-400">
+            <i data-lucide="home" class="w-5 h-5"></i>
+            <span class="text-[10px] font-medium">Início</span>
+        </a>
+        <a href="sensores.html" class="flex flex-col items-center justify-center gap-1 py-1 px-3 text-zinc-400 hover:text-amber-400">
+            <i data-lucide="radar" class="w-5 h-5"></i>
+            <span class="text-[10px] font-medium">Sensores</span>
+        </a>
+        <a href="cameras.html" class="flex flex-col items-center justify-center gap-1 py-1 px-3 text-zinc-400 hover:text-amber-400">
+            <i data-lucide="video" class="w-5 h-5"></i>
+            <span class="text-[10px] font-medium">Câmeras</span>
+        </a>
+        <a href="alertas.html" class="flex flex-col items-center justify-center gap-1 py-1 px-3 text-zinc-400 hover:text-amber-400">
+            <i data-lucide="bell" class="w-5 h-5"></i>
+            <span class="text-[10px] font-medium">Alertas</span>
+        </a>
+        <a href="perfil.html" class="flex flex-col items-center justify-center gap-1 py-1 px-3 text-amber-400">
+            <i data-lucide="user" class="w-5 h-5"></i>
+            <span class="text-[10px] font-bold">Perfil</span>
+        </a>
+    </nav>
+
+    <script src="transicao.js"></script>
+    <script src="navegacao-mobile.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+
+            const nomeSalvo = localStorage.getItem('nomeMotorista');
+            if (nomeSalvo) {
+                document.getElementById('perfilNome').value = nomeSalvo;
+                document.getElementById('nomeExibicaoPerfil').innerText = nomeSalvo;
+            }
+
+            const placaSalva = localStorage.getItem('placaVan');
+            if (placaSalva) document.getElementById('perfilPlaca').value = placaSalva;
+
+            const fotoSalva = localStorage.getItem('fotoPerfilReal');
+            if (fotoSalva) exibirFotoNaTela(fotoSalva);
+        });
+
+        function carregarFoto(event) {
+            const arquivo = event.target.files[0];
+            if (arquivo) {
+                const leitor = new FileReader();
+                leitor.onload = function(e) {
+                    localStorage.setItem('fotoPerfilReal', e.target.result);
+                    exibirFotoNaTela(e.target.result);
+                };
+                leitor.readAsDataURL(arquivo);
+            }
+        }
+
+        function exibirFotoNaTela(url) {
+            const img = document.getElementById('imgFotoReal');
+            const icone = document.getElementById('iconeAnonimo');
+            img.src = url;
+            img.classList.remove('hidden');
+            icone.classList.add('hidden');
+        }
+
+        function removerFoto() {
+            localStorage.removeItem('fotoPerfilReal');
+            const img = document.getElementById('imgFotoReal');
+            const icone = document.getElementById('iconeAnonimo');
+            img.src = '';
+            img.classList.add('hidden');
+            icone.classList.remove('hidden');
+        }
+
+        function salvarPerfil() {
+            const nome = document.getElementById('perfilNome').value.trim();
+            const placa = document.getElementById('perfilPlaca').value.trim().toUpperCase();
+
+            if (placa.length !== 7) {
+                alert("⚠️ A placa da van deve ter exatamente 7 caracteres!");
+                return;
+            }
+
+            localStorage.setItem('nomeMotorista', nome);
+            localStorage.setItem('placaVan', placa);
+            document.getElementById('nomeExibicaoPerfil').innerText = nome;
+
+            if (typeof navegarComCarregamento === 'function') {
+                navegarComCarregamento(
+                    'painel.html',
+                    'Perfil Atualizado!',
+                    'Sincronizando dados e credenciais do motorista...'
+                );
+            } else {
+                window.location.href = 'painel.html';
+            }
+        }
+    </script>
+</body>
+</html>

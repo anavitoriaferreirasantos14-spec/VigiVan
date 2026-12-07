@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>VigiVan - Recuperar Acesso</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style> body { font-family: 'Inter', sans-serif; } </style>
+    <meta name="theme-color" content="#09090b">
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="mobile.css">
+</head>
+<body data-sem-barra="true" class="bg-black text-slate-100 min-h-screen flex items-center justify-center p-4">
+
+    <div class="w-full max-w-md bg-zinc-900/90 backdrop-blur-xl border border-amber-500/30 rounded-3xl p-6 sm:p-8 shadow-2xl shadow-amber-500/10 space-y-6">
+        
+        <div id="blocoFormulario" class="space-y-6">
+            <div class="text-center space-y-2">
+                <div class="w-16 h-16 mx-auto rounded-2xl overflow-hidden border-2 border-amber-400 shadow-lg shadow-amber-400/20 bg-black flex items-center justify-center">
+                    <img src="logo.png" alt="Logo VigiVan" class="w-full h-full object-cover">
+                </div>
+                <h1 class="text-xl font-extrabold tracking-tight text-white mt-2">Recuperar Senha</h1>
+                <p class="text-xs text-slate-400">Insira seu e-mail cadastrado para receber as instruções.</p>
+            </div>
+
+            <form onsubmit="processarEnvio(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1.5">E-mail Cadastrado</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-amber-500 pointer-events-none">
+                            <i data-lucide="mail" class="w-4 h-4"></i>
+                        </span>
+                        <input type="email" id="emailRecuperacao" required placeholder="motorista@vigivan.com" 
+                            class="w-full bg-black/60 border border-zinc-800 text-slate-100 text-sm rounded-xl pl-10 pr-4 py-3 focus:outline-none focus:ring-2 focus:ring-amber-500 transition-all">
+                    </div>
+                </div>
+
+                <button type="submit" id="btnSubmit"
+                    class="w-full bg-amber-400 hover:bg-amber-300 active:scale-[0.99] text-black font-bold py-3.5 px-4 rounded-xl shadow-lg shadow-amber-400/20 transition-all flex items-center justify-center gap-2">
+                    <span id="btnText">Enviar Instruções</span>
+                    <i data-lucide="send" id="btnIcon" class="w-4 h-4"></i>
+                </button>
+            </form>
+        </div>
+
+        <div id="blocoSucesso" class="hidden text-center space-y-5">
+            <div class="inline-flex items-center justify-center w-16 h-16 bg-emerald-500/20 text-emerald-400 rounded-full border border-emerald-500/30">
+                <i data-lucide="check-circle-2" class="w-9 h-9"></i>
+            </div>
+            <div class="space-y-2">
+                <h2 class="text-xl font-bold text-white">E-mail enviado com sucesso!</h2>
+                <p class="text-xs text-slate-400 leading-relaxed">
+                    Verifique a caixa de entrada de <strong id="emailConfirmado" class="text-slate-200"></strong>.
+                </p>
+            </div>
+            <button onclick="reiniciarEstado()" class="w-full bg-zinc-800 hover:bg-zinc-700 text-xs text-slate-200 font-medium py-2.5 rounded-xl transition-all">
+                Tentar novamente
+            </button>
+        </div>
+
+        <div class="pt-2 border-t border-zinc-800 text-center">
+            <a href="login.html" class="inline-flex items-center gap-2 text-xs text-amber-400 hover:text-amber-300 font-medium transition-colors">
+                <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                <span>Voltar para o Login</span>
+            </a>
+        </div>
+    </div>
+
+    <script src="navegacao-mobile.js"></script>
+    <script>
+        lucide.createIcons();
+        function processarEnvio(e) {
+            e.preventDefault();
+            const email = document.getElementById('emailRecuperacao').value;
+            const btnText = document.getElementById('btnText');
+            const btnIcon = document.getElementById('btnIcon');
+
+            btnText.innerText = "Enviando...";
+            btnIcon.setAttribute('data-lucide', 'loader-2');
+            btnIcon.classList.add('animate-spin');
+            lucide.createIcons();
+
+            setTimeout(() => {
+                document.getElementById('emailConfirmado').innerText = email;
+                document.getElementById('blocoFormulario').classList.add('hidden');
+                document.getElementById('blocoSucesso').classList.remove('hidden');
+            }, 1000);
+        }
+        function reiniciarEstado() {
+            document.getElementById('blocoSucesso').classList.add('hidden');
+            document.getElementById('blocoFormulario').classList.remove('hidden');
+            document.getElementById('btnText').innerText = "Enviar Instruções";
+            lucide.createIcons();
+        }
+    </script>
+</body>
+</html>

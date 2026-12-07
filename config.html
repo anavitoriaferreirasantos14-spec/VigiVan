@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>VigiVan - Configurações do Sistema</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <meta name="theme-color" content="#09090b">
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="mobile.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            background: #fbbf24;
+            cursor: pointer;
+            margin-top: -6px;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #27272a;
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body class="bg-zinc-950 text-slate-100 min-h-screen flex flex-col md:flex-row overflow-x-hidden">
+
+    <!-- SIDEBAR -->
+    <aside class="w-full md:w-72 bg-black/90 border-r border-zinc-800/80 p-6 flex flex-col justify-between shrink-0 shadow-2xl">
+        <div class="space-y-8">
+            <div class="w-full flex items-center justify-center">
+                <img src="logo2.png" alt="Logo VigiVan" class="w-full h-auto object-contain">
+            </div>
+
+            <nav class="space-y-2">
+                <a href="painel.html" class="flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-zinc-400 hover:text-amber-400 hover:bg-zinc-900/50 font-medium text-sm transition-all">
+                    <i data-lucide="home" class="w-5 h-5"></i>
+                    <span>Início</span>
+                </a>
+                <a href="sensores.html" class="flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-zinc-400 hover:text-amber-400 hover:bg-zinc-900/50 font-medium text-sm transition-all">
+                    <i data-lucide="radar" class="w-5 h-5"></i>
+                    <span>Sensores</span>
+                </a>
+                <a href="cameras.html" class="flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-zinc-400 hover:text-amber-400 hover:bg-zinc-900/50 font-medium text-sm transition-all">
+                    <i data-lucide="video" class="w-5 h-5"></i>
+                    <span>Câmeras IP</span>
+                </a>
+                <a href="perfil.html" class="flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-zinc-400 hover:text-amber-400 hover:bg-zinc-900/50 font-medium text-sm transition-all">
+                    <i data-lucide="user" class="w-5 h-5"></i>
+                    <span>Meu Perfil</span>
+                </a>
+                <a href="alertas.html" class="flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-zinc-400 hover:text-amber-400 hover:bg-zinc-900/50 font-medium text-sm transition-all">
+                    <i data-lucide="bell" class="w-5 h-5"></i>
+                    <span>Alertas</span>
+                </a>
+                <a href="config.html" class="flex items-center gap-3.5 px-4 py-3.5 rounded-2xl bg-amber-400 text-black font-bold text-sm shadow-lg shadow-amber-400/20 transition-all">
+                    <i data-lucide="settings" class="w-5 h-5"></i>
+                    <span>Configurações</span>
+                </a>
+                <a href="ajuda.html" class="flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-zinc-400 hover:text-amber-400 hover:bg-zinc-900/50 font-medium text-sm transition-all">
+                    <i data-lucide="help-circle" class="w-5 h-5"></i>
+                    <span>Ajuda</span>
+                </a>
+            </nav>
+        </div>
+
+        <div class="pt-6 border-t border-zinc-800/50 text-center">
+            <a href="painel.html" class="inline-flex items-center gap-2 text-xs text-zinc-400 hover:text-amber-400 transition-colors">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i> Voltar ao Painel
+            </a>
+        </div>
+    </aside>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="flex-1 p-6 md:p-10 max-w-4xl mx-auto w-full space-y-6">
+        <header class="pb-6 border-b border-zinc-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <span class="text-xs text-amber-500 font-semibold tracking-wider uppercase">Ajustes do App</span>
+                <h2 class="text-2xl md:text-3xl font-extrabold text-white">Configurações do Sistema</h2>
+                <p class="text-xs text-zinc-400 mt-1">Gerencie os veículos da frota, calibragem dos sensores e protocolos de alerta.</p>
+            </div>
+            <div class="inline-flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                Sistema Sincronizado
+            </div>
+        </header>
+
+        <div class="space-y-6">
+
+            <!-- 1. CADASTRO E EDIÇÃO DOS VEÍCULOS DA FROTA (ATÉ 7 CARROS) -->
+            <section class="bg-zinc-900/90 border border-zinc-800 rounded-3xl p-6 space-y-4 shadow-xl">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-bold text-amber-400 flex items-center gap-2">
+                        <i data-lucide="bus" class="w-4 h-4"></i> Gerenciar Frota & Motoristas (Até 7 Vans)
+                    </h3>
+                    <span class="text-[11px] text-zinc-400"></span>
+                </div>
+                <p class="text-xs text-zinc-400">Edite as placas, altere os motoristas responsáveis ou remova veículos vendidos:</p>
+
+                <div class="space-y-3" id="containerInputsVans">
+                    <!-- Gerado dinamicamente via JavaScript -->
+                </div>
+
+                <button type="button" onclick="adicionarNovoCarro()" class="w-full bg-zinc-800 hover:bg-zinc-700 text-amber-400 border border-amber-400/30 font-semibold text-xs py-3 rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer mt-2">
+                    <i data-lucide="plus-circle" class="w-4 h-4"></i> Adicionar Mais um Veículo à Frota
+                </button>
+            </section>
+
+            <!-- 2. CALIBRAGEM DO SENSOR IOT -->
+            <section class="bg-zinc-900/90 border border-zinc-800 rounded-3xl p-6 space-y-5 shadow-xl">
+                <h3 class="text-sm font-bold text-amber-400 flex items-center gap-2">
+                    <i data-lucide="radar" class="w-4 h-4"></i> Calibragem do Sensor de Presença
+                </h3>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-black/40 border border-zinc-800/80 p-4 rounded-2xl space-y-3">
+                        <div class="flex justify-between items-center">
+                            <label class="text-xs font-semibold text-zinc-200">Sensibilidade de Movimento</label>
+                            <span id="labelSensibilidade" class="text-xs font-bold text-amber-400">Alta (85%)</span>
+                        </div>
+                        <input type="range" id="rangeSensibilidade" min="1" max="3" value="3" class="w-full appearance-none bg-transparent" oninput="atualizarLabelSensibilidade(this.value)">
+                        <div class="flex justify-between text-[10px] text-zinc-500">
+                            <span>Baixa</span>
+                            <span>Média</span>
+                            <span>Alta</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-black/40 border border-zinc-800/80 p-4 rounded-2xl space-y-2">
+                        <label class="block text-xs font-semibold text-zinc-200">Tempo para Iniciar Varredura</label>
+                        <p class="text-[11px] text-zinc-400">Aguardar após trancar a van:</p>
+                        <select id="selectTempoArme" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-amber-500 mt-1">
+                            <option value="15">15 segundos</option>
+                            <option value="30" selected>30 segundos (Recomendado)</option>
+                            <option value="60">1 minuto</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. NOTIFICAÇÕES E EMERGÊNCIA -->
+            <section class="bg-zinc-900/90 border border-zinc-800 rounded-3xl p-6 space-y-5 shadow-xl">
+                <h3 class="text-sm font-bold text-amber-400 flex items-center gap-2">
+                    <i data-lucide="bell-ring" class="w-4 h-4"></i> Alertas e Contato de Apoio
+                </h3>
+
+                <div class="space-y-3">
+                    <label class="flex items-center justify-between p-4 bg-black/40 hover:bg-black/60 rounded-2xl border border-zinc-800/80 cursor-pointer transition-all">
+                        <div class="space-y-0.5 pr-4">
+                            <span class="text-xs font-bold text-white block">Alarme Sonoro Máximo no Celular</span>
+                            <span class="text-[11px] text-zinc-400 block">Toca sirene mesmo com o celular no silencioso.</span>
+                        </div>
+                        <input type="checkbox" id="checkSirene" checked class="w-5 h-5 accent-amber-400 rounded cursor-pointer shrink-0">
+                    </label>
+
+                    <label class="flex items-center justify-between p-4 bg-black/40 hover:bg-black/60 rounded-2xl border border-zinc-800/80 cursor-pointer transition-all">
+                        <div class="space-y-0.5 pr-4">
+                            <span class="text-xs font-bold text-white block">Disparo Automático de SMS / WhatsApp</span>
+                            <span class="text-[11px] text-zinc-400 block">Envia localização se o alerta não for desativado.</span>
+                        </div>
+                        <input type="checkbox" id="checkWhatsapp" checked class="w-5 h-5 accent-amber-400 rounded cursor-pointer shrink-0">
+                    </label>
+                </div>
+
+                <div class="pt-2 border-t border-zinc-800/80 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-400 mb-1.5">Nome do Contato de Apoio</label>
+                        <input type="text" id="inputNomeEmergencia" value="Monitora Juliana" class="w-full bg-black/60 border border-zinc-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-400 mb-1.5">Telefone de Emergência</label>
+                        <input type="tel" id="inputTelEmergencia" maxlength="15" oninput="mascaraTelefone(this)" value="(11) 98888-7777" class="w-full bg-black/60 border border-zinc-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    </div>
+                </div>
+            </section>
+
+            <!-- BOTÃO DE SALVAR -->
+            <div class="flex justify-end pt-2">
+                <button type="button" onclick="salvarTodasConfiguracoes()" class="bg-amber-400 hover:bg-amber-300 text-black font-extrabold text-xs py-4 px-8 rounded-xl shadow-lg shadow-amber-400/20 transition-all flex items-center gap-2 cursor-pointer">
+                    <i data-lucide="check" class="w-4 h-4"></i> Salvar Todas as Configurações
+                </button>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- MODAL DE AVISO COM O ROBOZINHO DO LADO DA MENSAGEM -->
+    <div id="vigivanModalAvisoConfig" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[9999] hidden items-center justify-center p-5">
+        <div class="w-full max-w-sm bg-zinc-900 border border-amber-400/40 rounded-3xl p-5 shadow-2xl text-slate-100 space-y-4">
+            <div class="flex items-center gap-3.5">
+                <img src="viko!.png" alt="Robô VigiVan" class="w-24 h-20 shrink-0 object-contain drop-shadow-lg">
+                <div class="min-w-0 flex-1 space-y-1">
+                    <div class="text-[10px] font-bold tracking-widest uppercase text-amber-400">VigiVan Frota</div>
+                    <h4 id="vigivanAvisoConfigTitulo" class="text-sm font-extrabold text-white leading-snug">Limite da Frota Atingido</h4>
+                    <p id="vigivanAvisoConfigTexto" class="text-xs text-zinc-300 leading-relaxed"></p>
+                </div>
+            </div>
+            <button type="button" id="vigivanAvisoConfigOk" class="w-full bg-amber-400 hover:bg-amber-300 text-zinc-950 font-extrabold text-xs py-3 px-4 rounded-xl transition-colors cursor-pointer">
+                Entendi
+            </button>
+        </div>
+    </div>
+
+    <script src="transicao.js"></script>
+    <script src="navegacao-mobile.js"></script>
+
+    <script>
+        const MAX_VANS = 7;
+
+        (function configurarModalAvisoConfig() {
+            const modal = document.getElementById('vigivanModalAvisoConfig');
+            const tituloEl = document.getElementById('vigivanAvisoConfigTitulo');
+            const textoEl = document.getElementById('vigivanAvisoConfigTexto');
+            const btnOk = document.getElementById('vigivanAvisoConfigOk');
+
+            if (!modal || !tituloEl || !textoEl || !btnOk) return;
+
+            function fecharModal() {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+
+            btnOk.addEventListener('click', fecharModal);
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) fecharModal();
+            });
+
+            window.alert = function (mensagem) {
+                const texto = String(mensagem ?? '');
+                const ehLimite = texto.toLowerCase().includes('limite') || texto.toLowerCase().includes('7 veículos');
+                tituloEl.textContent = ehLimite ? 'Limite da Frota Atingido' : 'Aviso do Sistema';
+                textoEl.textContent = texto;
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            };
+        })();
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+            carregarInputsVans();
+            carregarOutrasConfiguracoes();
+        });
+
+        function mascaraPlaca(input) {
+            input.value = input.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 7);
+        }
+
+        function mascaraTelefone(input) {
+            let v = input.value.replace(/\D/g, "").slice(0, 11);
+            v = v.replace(/^(\d{2})(\d)/g, "($1) $2");
+            v = v.replace(/(\d)(\d{4})$/, "$1-$2");
+            input.value = v;
+        }
+
+        function carregarInputsVans() {
+            const container = document.getElementById('containerInputsVans');
+            container.innerHTML = '';
+
+            let vansDetalhadas = JSON.parse(localStorage.getItem('frotaDetalhadaVigiVan'));
+            
+            if (!vansDetalhadas || vansDetalhadas.length === 0) {
+                let placasAntigas = JSON.parse(localStorage.getItem('frotaPlacasVigiVan')) || ['ABC1D23', 'XYZ9K87'];
+                vansDetalhadas = placasAntigas.map(p => ({ placa: p, motorista: '' }));
+            }
+
+            vansDetalhadas.forEach((item, index) => {
+                let html = `
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 p-3 bg-black/40 border border-zinc-800 rounded-xl items-center" id="vanRow_${index}">
+                        <div class="sm:col-span-4">
+                            <label class="block text-[10px] text-zinc-400 mb-1">Van 0${index + 1} - Placa (7 dígitos)</label>
+                            <input type="text" id="vanPlaca_${index}" maxlength="7" oninput="mascaraPlaca(this)" value="${item.placa}" placeholder="ABC1D23" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs font-mono text-amber-400 uppercase focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        </div>
+                        <div class="sm:col-span-6">
+                            <label class="block text-[10px] text-zinc-400 mb-1">Motorista Responsável</label>
+                            <input type="text" id="vanMot_${index}" value="${item.motorista || ''}" placeholder="Nome do motorista" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        </div>
+                        <div class="sm:col-span-2 flex items-end h-full pt-4 sm:pt-0">
+                            <button type="button" onclick="removerVan(${index})" title="Remover Veículo" class="w-full bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 p-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1 transition-all cursor-pointer">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i> <span class="sm:hidden">Remover</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += html;
+            });
+
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function adicionarNovoCarro() {
+            let vansDetalhadas = obterVansDaTela();
+            if (vansDetalhadas.length >= MAX_VANS) {
+                alert("⚠️ O limite máximo é de 7 veículos na frota.");
+                return;
+            }
+            vansDetalhadas.push({ placa: '', motorista: '' });
+            localStorage.setItem('frotaDetalhadaVigiVan', JSON.stringify(vansDetalhadas));
+            carregarInputsVans();
+        }
+
+        function removerVan(index) {
+            let vansDetalhadas = obterVansDaTela();
+            if (vansDetalhadas.length <= 1) {
+                alert("⚠️ Sua frota precisa ter pelo menos 1 veículo cadastrado.");
+                return;
+            }
+            vansDetalhadas.splice(index, 1);
+            localStorage.setItem('frotaDetalhadaVigiVan', JSON.stringify(vansDetalhadas));
+            carregarInputsVans();
+        }
+
+        function obterVansDaTela() {
+            const container = document.getElementById('containerInputsVans');
+            const totalRows = container.children.length;
+            let lista = [];
+
+            for (let i = 0; i < totalRows; i++) {
+                const placaInput = document.getElementById(`vanPlaca_${i}`);
+                const motInput = document.getElementById(`vanMot_${i}`);
+                if (placaInput && motInput) {
+                    lista.push({
+                        placa: placaInput.value.trim().toUpperCase(),
+                        motorista: motInput.value.trim()
+                    });
+                }
+            }
+            return lista;
+        }
+
+        function carregarOutrasConfiguracoes() {
+            const dadosSalvos = JSON.parse(localStorage.getItem('configVigiVanHardware'));
+            if (dadosSalvos) {
+                if (dadosSalvos.sensibilidade) {
+                    document.getElementById('rangeSensibilidade').value = dadosSalvos.sensibilidade;
+                    atualizarLabelSensibilidade(dadosSalvos.sensibilidade);
+                }
+                if (dadosSalvos.tempoArme) document.getElementById('selectTempoArme').value = dadosSalvos.tempoArme;
+                if (typeof dadosSalvos.sirene === 'boolean') document.getElementById('checkSirene').checked = dadosSalvos.sirene;
+                if (typeof dadosSalvos.whatsapp === 'boolean') document.getElementById('checkWhatsapp').checked = dadosSalvos.whatsapp;
+                if (dadosSalvos.nomeEmergencia) document.getElementById('inputNomeEmergencia').value = dadosSalvos.nomeEmergencia;
+                if (dadosSalvos.telEmergencia) document.getElementById('inputTelEmergencia').value = dadosSalvos.telEmergencia;
+            }
+        }
+
+        function atualizarLabelSensibilidade(valor) {
+            const label = document.getElementById('labelSensibilidade');
+            if (valor == 1) label.innerText = "Baixa (40%)";
+            if (valor == 2) label.innerText = "Média (65%)";
+            if (valor == 3) label.innerText = "Alta (85%)";
+        }
+
+        function salvarTodasConfiguracoes() {
+            let vansDetalhadas = obterVansDaTela();
+            let novasPlacas = [];
+            let vansValidas = [];
+            let estadoFrota = JSON.parse(localStorage.getItem('estadoFrotaVigiVan')) || {};
+            let novoEstado = {};
+
+            for (let i = 0; i < vansDetalhadas.length; i++) {
+                let placaVal = vansDetalhadas[i].placa;
+                let motVal = vansDetalhadas[i].motorista;
+
+                if (placaVal !== '') {
+                    if (placaVal.length !== 7) {
+                        alert(`⚠️ A placa da Van 0${i + 1} ("${placaVal}") deve ter exatamente 7 caracteres!`);
+                        return;
+                    }
+                    novasPlacas.push(placaVal);
+                    vansValidas.push({ placa: placaVal, motorista: motVal });
+                    novoEstado[placaVal] = estadoFrota[placaVal] || { ligado: false, emergencia: false };
+                }
+            }
+
+            if (novasPlacas.length === 0) {
+                alert("⚠️ Cadastre pelo menos uma van com placa válida de 7 caracteres.");
+                return;
+            }
+
+            localStorage.setItem('frotaPlacasVigiVan', JSON.stringify(novasPlacas));
+            localStorage.setItem('frotaDetalhadaVigiVan', JSON.stringify(vansValidas));
+            localStorage.setItem('estadoFrotaVigiVan', JSON.stringify(novoEstado));
+            localStorage.setItem('placaVan', novasPlacas[0]);
+
+            const configHardware = {
+                sensibilidade: document.getElementById('rangeSensibilidade').value,
+                tempoArme: document.getElementById('selectTempoArme').value,
+                sirene: document.getElementById('checkSirene').checked,
+                whatsapp: document.getElementById('checkWhatsapp').checked,
+                nomeEmergencia: document.getElementById('inputNomeEmergencia').value,
+                telEmergencia: document.getElementById('inputTelEmergencia').value
+            };
+            localStorage.setItem('configVigiVanHardware', JSON.stringify(configHardware));
+
+            if (typeof navegarComCarregamento === 'function') {
+                navegarComCarregamento(
+                    'painel.html',
+                    'Configurações Atualizadas!',
+                    `Calibrando sensores e frota de ${novasPlacas.length} veículo(s)...`
+                );
+            } else {
+                window.location.href = 'painel.html';
+            }
+        }
+    </script>
+</body>
+</html>

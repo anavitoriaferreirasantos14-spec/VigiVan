@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>VigiVan - Ajuda e Suporte</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <meta name="theme-color" content="#09090b">
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="mobile.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+
+        /* Garante que o conteúdo use 100% da largura do app (evita cards espremidos) */
+        main.ajuda-main {
+            width: 100% !important;
+            max-width: 100% !important;
+            min-width: 0 !important;
+            flex: 1 1 auto !important;
+            margin: 0 !important;
+        }
+        .ajuda-stack {
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: stretch !important;
+            width: 100% !important;
+        }
+        .ajuda-card {
+            display: block;
+            width: 100% !important;
+            max-width: none !important;
+            min-width: 0;
+            box-sizing: border-box;
+        }
+
+        /* Acordeão das dúvidas */
+        details.ajuda-faq summary { list-style: none; cursor: pointer; }
+        details.ajuda-faq summary::-webkit-details-marker { display: none; }
+        details.ajuda-faq .faq-chevron { transition: transform 0.2s ease; }
+        details.ajuda-faq[open] .faq-chevron { transform: rotate(180deg); }
+        details.ajuda-faq[open] { border-color: rgba(251, 191, 36, 0.4); }
+
+        /* Atalhos no topo */
+        .ajuda-atalhos { scrollbar-width: none; }
+        .ajuda-atalhos::-webkit-scrollbar { display: none; }
+        section[id] { scroll-margin-top: 80px; }
+    </style>
+</head>
+<body class="bg-zinc-950 text-slate-100 min-h-screen flex flex-col md:flex-row overflow-x-hidden">
+
+    <!-- MENU LATERAL UNIFICADO (no app vira a gaveta; o navegacao-mobile.js esconde este bloco) -->
+    <aside class="w-full md:w-72 bg-black/90 border-r border-zinc-800/80 p-6 flex flex-col justify-between shrink-0 shadow-2xl">
+        <div class="space-y-8">
+            <div class="w-full flex items-center justify-center">
+                <img src="logo2.png" alt="Logo VigiVan" class="w-full h-auto object-contain">
+            </div>
+
+            <nav class="space-y-2">
+                <a href="painel.html" class="flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-zinc-400 hover:text-amber-400 hover:bg-zinc-900/50 font-medium text-sm transition-all">
+                    <i data-lucide="home" class="w-5 h-5"></i>
+                    <span>Início</span>
+                </a>
+                <a href="sensores.html" class="flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-zinc-400 hover:text-amber-400 hover:bg-zinc-900/50 font-medium text-sm transition-all">
+                    <i data-lucide="radar" class="w-5 h-5"></i>
+                    <span>Sensores</span>
+                </a>
+                <a href="cameras.html" class="flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-zinc-400 hover:text-amber-400 hover:bg-zinc-900/50 font-medium text-sm transition-all">
+                    <i data-lucide="video" class="w-5 h-5"></i>
+                    <span>Câmeras IP</span>
+                </a>
+                <a href="perfil.html" class="flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-zinc-400 hover:text-amber-400 hover:bg-zinc-900/50 font-medium text-sm transition-all">
+                    <i data-lucide="user" class="w-5 h-5"></i>
+                    <span>Meu Perfil</span>
+                </a>
+                <a href="alertas.html" class="flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-zinc-400 hover:text-amber-400 hover:bg-zinc-900/50 font-medium text-sm transition-all">
+                    <i data-lucide="bell" class="w-5 h-5"></i>
+                    <span>Alertas</span>
+                </a>
+                <a href="config.html" class="flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-zinc-400 hover:text-amber-400 hover:bg-zinc-900/50 font-medium text-sm transition-all">
+                    <i data-lucide="settings" class="w-5 h-5"></i>
+                    <span>Configurações</span>
+                </a>
+                <a href="ajuda.html" class="flex items-center gap-3.5 px-4 py-3.5 rounded-2xl bg-amber-400 text-black font-bold text-sm shadow-lg shadow-amber-400/20 transition-all">
+                    <i data-lucide="help-circle" class="w-5 h-5"></i>
+                    <span>Ajuda</span>
+                </a>
+            </nav>
+        </div>
+
+        <div class="pt-6 border-t border-zinc-800/50 text-center">
+            <a href="painel.html" class="inline-flex items-center gap-2 text-xs text-zinc-400 hover:text-amber-400 transition-colors">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i> Voltar ao Painel
+            </a>
+        </div>
+    </aside>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="ajuda-main p-4 pb-8 space-y-6">
+
+        <!-- CABEÇALHO -->
+        <header class="ajuda-stack gap-3 pb-4 border-b border-zinc-800/60">
+            <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                    <span class="text-[11px] text-amber-500 font-semibold tracking-wider uppercase">Central de Conhecimento</span>
+                    <h2 class="text-2xl font-extrabold text-white leading-tight">Precisa de Ajuda?</h2>
+                </div>
+                <div class="inline-flex items-center gap-1.5 bg-zinc-900 border border-zinc-800 text-zinc-300 px-2.5 py-1.5 rounded-xl text-[11px] font-medium shrink-0">
+                    <i data-lucide="book-open" class="w-3.5 h-3.5 text-amber-400"></i> Manual V1.0
+                </div>
+            </div>
+            <p class="text-xs text-zinc-400 leading-relaxed">Guia completo de operação dos sensores IoT, câmeras IP e gestão da sua frota.</p>
+
+            <!-- Atalhos para as seções -->
+            <nav class="ajuda-atalhos flex items-center gap-2 overflow-x-auto pt-1 -mx-1 px-1">
+                <a href="#passos" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-zinc-900 border border-zinc-800 hover:border-amber-400/50 hover:text-amber-400 text-zinc-300 text-[11px] font-semibold transition-colors">
+                    <i data-lucide="zap" class="w-3.5 h-3.5"></i> Passo a passo
+                </a>
+                <a href="#duvidas" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-zinc-900 border border-zinc-800 hover:border-amber-400/50 hover:text-amber-400 text-zinc-300 text-[11px] font-semibold transition-colors">
+                    <i data-lucide="help-circle" class="w-3.5 h-3.5"></i> Dúvidas
+                </a>
+                <a href="#suporte" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-zinc-900 border border-zinc-800 hover:border-amber-400/50 hover:text-amber-400 text-zinc-300 text-[11px] font-semibold transition-colors">
+                    <i data-lucide="headphones" class="w-3.5 h-3.5"></i> Suporte
+                </a>
+            </nav>
+        </header>
+
+        <!-- 1. PASSO A PASSO -->
+        <section id="passos" class="ajuda-stack gap-3">
+            <h3 class="text-xs font-bold text-amber-400 uppercase tracking-wider flex items-center gap-2">
+                <i data-lucide="zap" class="w-4 h-4 shrink-0"></i> Como usar no dia a dia
+            </h3>
+
+            <div class="ajuda-passos ajuda-stack gap-3">
+                <div class="ajuda-card bg-zinc-900/90 border border-emerald-500/30 rounded-2xl p-4 space-y-1.5">
+                    <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-emerald-950 text-emerald-400 border border-emerald-500/40">
+                        Passo 1
+                    </span>
+                    <h4 class="text-sm font-bold text-white flex items-center gap-2">
+                        <i data-lucide="truck" class="w-4 h-4 text-emerald-400 shrink-0"></i> Durante a Rota
+                    </h4>
+                    <p class="text-xs text-zinc-400 leading-relaxed">Deixe o sensor em <strong class="text-zinc-200">Modo Rota (Desarmado)</strong> enquanto estiver dirigindo e embarcando ou desembarcando os alunos.</p>
+                </div>
+
+                <div class="ajuda-card bg-zinc-900/90 border border-amber-400/30 rounded-2xl p-4 space-y-1.5">
+                    <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-amber-950 text-amber-400 border border-amber-400/40">
+                        Passo 2
+                    </span>
+                    <h4 class="text-sm font-bold text-white flex items-center gap-2">
+                        <i data-lucide="shield-check" class="w-4 h-4 text-amber-400 shrink-0"></i> Ao Estacionar
+                    </h4>
+                    <p class="text-xs text-zinc-400 leading-relaxed">Após conferir os bancos e trancar a van, ative o modo <strong class="text-zinc-200">Vigília Ativa</strong> na aba <em>Sensores</em>. O sistema inicia a varredura interna.</p>
+                </div>
+
+                <div class="ajuda-card bg-zinc-900/90 border border-red-500/30 rounded-2xl p-4 space-y-1.5">
+                    <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-red-950 text-red-400 border border-red-500/40">
+                        Passo 3
+                    </span>
+                    <h4 class="text-sm font-bold text-white flex items-center gap-2">
+                        <i data-lucide="siren" class="w-4 h-4 text-red-400 shrink-0"></i> Em Caso de Alerta
+                    </h4>
+                    <p class="text-xs text-zinc-400 leading-relaxed">Se houver movimento, o celular toca a sirene e libera a <strong class="text-zinc-200">Câmera IP</strong> ao vivo para você checar imediatamente o interior.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. DÚVIDAS FREQUENTES (acordeão) -->
+        <section id="duvidas" class="ajuda-stack gap-3">
+            <h3 class="text-xs font-bold text-amber-400 uppercase tracking-wider flex items-center gap-2">
+                <i data-lucide="help-circle" class="w-4 h-4 shrink-0"></i> Dúvidas Frequentes
+            </h3>
+
+            <div class="ajuda-stack gap-2.5">
+                <details class="ajuda-card ajuda-faq bg-zinc-900/90 border border-zinc-800 rounded-2xl overflow-hidden transition-colors">
+                    <summary class="flex items-center gap-3 p-4">
+                        <span class="w-8 h-8 rounded-xl bg-amber-400/10 border border-amber-400/20 text-amber-400 flex items-center justify-center shrink-0">
+                            <i data-lucide="radar" class="w-4 h-4"></i>
+                        </span>
+                        <span class="flex-1 min-w-0 text-[13px] font-bold text-white leading-snug">Como o sensor detecta uma criança na van?</span>
+                        <i data-lucide="chevron-down" class="faq-chevron w-4 h-4 text-zinc-400 shrink-0"></i>
+                    </summary>
+                    <div class="px-4 pb-4 pt-0">
+                        <p class="text-xs text-zinc-400 leading-relaxed pt-3 border-t border-zinc-800/80">
+                            O VigiVan utiliza sensores de presença instalados no teto do veículo. Assim que a van é trancada e o modo Vigília é ativado, o sistema entra em varredura contínua. Qualquer movimento ou presença dispara o alarme sonoro no celular e envia a localização para o contato de apoio.
+                        </p>
+                    </div>
+                </details>
+
+                <details class="ajuda-card ajuda-faq bg-zinc-900/90 border border-zinc-800 rounded-2xl overflow-hidden transition-colors">
+                    <summary class="flex items-center gap-3 p-4">
+                        <span class="w-8 h-8 rounded-xl bg-amber-400/10 border border-amber-400/20 text-amber-400 flex items-center justify-center shrink-0">
+                            <i data-lucide="palette" class="w-4 h-4"></i>
+                        </span>
+                        <span class="flex-1 min-w-0 text-[13px] font-bold text-white leading-snug">Por que cada van tem uma cor diferente?</span>
+                        <i data-lucide="chevron-down" class="faq-chevron w-4 h-4 text-zinc-400 shrink-0"></i>
+                    </summary>
+                    <div class="px-4 pb-4 pt-0">
+                        <p class="text-xs text-zinc-400 leading-relaxed pt-3 border-t border-zinc-800/80">
+                            Para facilitar a gestão de quem possui mais de um carro (até 7 vans), o sistema atribui automaticamente uma cor fixa para cada veículo (Ciano, Azul, Branco, Roxo, Laranja, Rosa e Marrom). Essa mesma cor acompanha a van no <strong class="text-zinc-200">Início</strong>, nos <strong class="text-zinc-200">Sensores</strong> e nas <strong class="text-zinc-200">Câmeras IP</strong>.
+                        </p>
+                    </div>
+                </details>
+
+                <details class="ajuda-card ajuda-faq bg-zinc-900/90 border border-zinc-800 rounded-2xl overflow-hidden transition-colors">
+                    <summary class="flex items-center gap-3 p-4">
+                        <span class="w-8 h-8 rounded-xl bg-amber-400/10 border border-amber-400/20 text-amber-400 flex items-center justify-center shrink-0">
+                            <i data-lucide="bus" class="w-4 h-4"></i>
+                        </span>
+                        <span class="flex-1 min-w-0 text-[13px] font-bold text-white leading-snug">Vendi um carro ou troquei de motorista. Como atualizo?</span>
+                        <i data-lucide="chevron-down" class="faq-chevron w-4 h-4 text-zinc-400 shrink-0"></i>
+                    </summary>
+                    <div class="px-4 pb-4 pt-0">
+                        <p class="text-xs text-zinc-400 leading-relaxed pt-3 border-t border-zinc-800/80">
+                            Acesse a aba <strong class="text-zinc-200">Configurações</strong> no menu lateral. Lá você pode editar a placa (7 caracteres), alterar o nome do motorista responsável, remover um veículo antigo clicando no ícone da lixeira ou adicionar novos carros até o limite de 7 veículos.
+                        </p>
+                    </div>
+                </details>
+
+                <details class="ajuda-card ajuda-faq bg-zinc-900/90 border border-zinc-800 rounded-2xl overflow-hidden transition-colors">
+                    <summary class="flex items-center gap-3 p-4">
+                        <span class="w-8 h-8 rounded-xl bg-amber-400/10 border border-amber-400/20 text-amber-400 flex items-center justify-center shrink-0">
+                            <i data-lucide="video" class="w-4 h-4"></i>
+                        </span>
+                        <span class="flex-1 min-w-0 text-[13px] font-bold text-white leading-snug">Como funcionam as Câmeras IP e a foto instantânea?</span>
+                        <i data-lucide="chevron-down" class="faq-chevron w-4 h-4 text-zinc-400 shrink-0"></i>
+                    </summary>
+                    <div class="px-4 pb-4 pt-0">
+                        <p class="text-xs text-zinc-400 leading-relaxed pt-3 border-t border-zinc-800/80">
+                            Na aba <strong class="text-zinc-200">Câmeras IP</strong> você visualiza o monitoramento interno de toda a frota simultaneamente. Caso receba um alerta ou queira conferir os bancos traseiros à distância, basta clicar em <em>"Capturar Foto Instantânea"</em> no card do veículo desejado.
+                        </p>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <!-- 3. SUPORTE TÉCNICO -->
+        <section id="suporte" class="ajuda-card bg-gradient-to-br from-zinc-900 via-zinc-900 to-black border border-amber-400/30 rounded-3xl p-5 shadow-xl">
+            <div class="flex flex-col items-center text-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-amber-400/10 border border-amber-400/30 text-amber-400 flex items-center justify-center shrink-0">
+                    <i data-lucide="headphones" class="w-6 h-6"></i>
+                </div>
+                <div class="space-y-1">
+                    <h4 class="text-sm font-extrabold text-white">Ainda precisa de suporte técnico?</h4>
+                    <p class="text-xs text-zinc-400 leading-relaxed">Fale com nossa equipe para manutenção do sensor físico ou câmera instalada na van.</p>
+                </div>
+                <button type="button" onclick="abrirSuporte()" class="w-full bg-amber-400 hover:bg-amber-300 text-black font-extrabold text-xs px-5 py-3.5 rounded-xl shadow-lg shadow-amber-400/20 transition-all flex items-center justify-center gap-2 cursor-pointer">
+                    <i data-lucide="message-circle" class="w-4 h-4"></i> Acionar Suporte VigiVan
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="transicao.js"></script>
+    <script src="navegacao-mobile.js"></script>
+
+    <script>
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+
+        // Força os quadros a ocuparem 100% da largura do app.
+        // O mobile.css está encolhendo e centralizando as seções; estilos inline com
+        // !important têm prioridade sobre as regras dele.
+        function forcarLarguraTotal() {
+            const forcar = (el, props) => {
+                Object.keys(props).forEach((k) => el.style.setProperty(k, props[k], 'important'));
+            };
+
+            const base = {
+                'width': '100%',
+                'max-width': '100%',
+                'min-width': '0',
+                'margin-left': '0',
+                'margin-right': '0',
+                'box-sizing': 'border-box'
+            };
+
+            document.querySelectorAll('.ajuda-main, .ajuda-main header, .ajuda-main section, .ajuda-stack, .ajuda-card').forEach((el) => {
+                forcar(el, base);
+            });
+
+            document.querySelectorAll('.ajuda-stack').forEach((el) => {
+                forcar(el, { 'display': 'flex', 'flex-direction': 'column', 'align-items': 'stretch', 'text-align': 'left' });
+            });
+
+            document.querySelectorAll('.ajuda-card').forEach((el) => {
+                forcar(el, { 'align-self': 'stretch' });
+            });
+
+            document.querySelectorAll('.ajuda-main h3').forEach((el) => {
+                forcar(el, { 'justify-content': 'flex-start', 'text-align': 'left' });
+            });
+        }
+
+        // Roda depois do navegacao-mobile.js (que reorganiza a página) e de novo ao terminar de carregar
+        document.addEventListener('DOMContentLoaded', forcarLarguraTotal);
+        window.addEventListener('load', forcarLarguraTotal);
+
+        function abrirSuporte() {
+            const numeroWhatsApp = "5511999990000"; // Substitua pelo seu número real com DDD
+            const mensagem = encodeURIComponent("Olá! Preciso de suporte técnico no sistema VigiVan.");
+            window.open(`https://wa.me/${numeroWhatsApp}?text=${mensagem}`, '_blank');
+        }
+    </script>
+</body>
+</html>

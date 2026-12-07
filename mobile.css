@@ -1,0 +1,319 @@
+* {
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    box-sizing: border-box;
+}
+
+input, textarea, select {
+    user-select: text;
+}
+
+body.app-mobile-mode {
+    background-color: #000000 !important;
+    display: flex !important;
+    justify-content: center !important;
+    min-height: 100vh !important;
+    overflow-x: hidden !important;
+}
+
+/* Moldura principal do App Mobile */
+.app-mobile-shell {
+    width: 100% !important;
+    max-width: 430px !important;
+    min-height: 100vh !important;
+    background-color: #09090b;
+    border-left: 1px solid rgba(39, 39, 42, 0.85);
+    border-right: 1px solid rgba(39, 39, 42, 0.85);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.9);
+    padding-bottom: 28px !important;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden !important;
+}
+
+/* Esconde menus estáticos antigos dentro do shell */
+.app-mobile-shell > aside,
+.app-mobile-shell > nav.md\:hidden,
+.app-mobile-shell > header.md\:hidden {
+    display: none !important;
+}
+
+.app-mobile-shell main {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 16px !important;
+    margin: 0 !important;
+    flex: 1;
+    gap: 18px !important;
+}
+
+/* Força layout vertical de celular mesmo em tela de PC */
+.app-mobile-shell .md\:flex-row,
+.app-mobile-shell .lg\:flex-row,
+.app-mobile-shell .sm\:flex-row {
+    flex-direction: column !important;
+    align-items: stretch !important;
+}
+
+/* Botões e links de ação ocupam a largura total no mobile */
+.app-mobile-shell section a,
+.app-mobile-shell section button,
+.app-mobile-shell header button {
+    width: 100% !important;
+    justify-content: center !important;
+}
+
+/* Mantém badges e botões compactos de filtro/legenda no tamanho natural */
+.app-mobile-shell #legendaCoresFrota button,
+.app-mobile-shell #btnFiltroTodos,
+.app-mobile-shell #btnFiltroSensor,
+.app-mobile-shell #btnFiltroCamera {
+    width: auto !important;
+}
+
+/* Ajusta paddings e títulos exagerados de desktop dentro do celular */
+.app-mobile-shell .md\:p-10,
+.app-mobile-shell .md\:p-8,
+.app-mobile-shell .p-6 {
+    padding: 18px !important;
+}
+
+.app-mobile-shell .md\:text-4xl,
+.app-mobile-shell .md\:text-3xl {
+    font-size: 1.45rem !important;
+    line-height: 1.85rem !important;
+}
+
+/* Barra superior com os três traços dentro do formato de 430px */
+.app-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    width: 100%;
+    background-color: rgba(9, 9, 11, 0.96);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(39, 39, 42, 0.9);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.app-topbar button,
+.app-topbar a {
+    width: auto !important;
+}
+
+/* Remove o card duplicado de usuário/sair que ficava no meio do painel */
+.app-mobile-shell main > header > div:last-child > div:last-child {
+    display: none !important;
+}
+
+/* Fundo escuro restrito à área do app mobile */
+.app-drawer-backdrop {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 430px;
+    background-color: rgba(0, 0, 0, 0.78);
+    backdrop-filter: blur(4px);
+    z-index: 55;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+}
+
+.app-drawer-backdrop.aberto {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* Gaveta lateral presa na borda esquerda da moldura de 430px */
+.app-drawer {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 275px;
+    background-color: #09090b;
+    border-left: 1px solid rgba(39, 39, 42, 0.9);
+    border-right: 1px solid rgba(39, 39, 42, 0.95);
+    box-shadow: 20px 0 50px rgba(0, 0, 0, 0.95);
+    z-index: 60;
+    padding: 20px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transform: translateX(-215px);
+    clip-path: inset(0 100% 0 0);
+    pointer-events: none;
+    transition: clip-path 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    overflow-y: auto;
+}
+
+.app-drawer.aberto {
+    clip-path: inset(0 0 0 0);
+    pointer-events: auto;
+}
+
+@media (max-width: 430px) {
+    .app-drawer-backdrop {
+        left: 0;
+        transform: none;
+    }
+    .app-drawer {
+        left: 0;
+        transform: none;
+    }
+}
+
+/* Enquadramento do banner na largura de 430px sem cobrir a arte */
+.app-mobile-shell main > section:first-of-type {
+    min-height: 205px !important;
+    background-position: 78% center !important;
+    background-size: cover !important;
+    align-items: center !important;
+    padding: 16px !important;
+}
+
+.app-mobile-shell main > section:first-of-type > div:first-child {
+    background: linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0.90) 0%,
+        rgba(0, 0, 0, 0.65) 48%,
+        rgba(0, 0, 0, 0.12) 100%
+    ) !important;
+}
+
+.app-mobile-shell main > section:first-of-type > div:last-child {
+    max-width: 56% !important;
+}
+
+.app-mobile-shell main > section:first-of-type h3 {
+    font-size: 1.2rem !important;
+    line-height: 1.45rem !important;
+}
+
+.app-mobile-shell main > section:first-of-type p {
+    font-size: 0.7rem !important;
+    line-height: 1.0rem !important;
+}
+
+/* Modal do tour inicial e notificações toast dentro da coluna de 430px */
+.app-mobile-shell #modalBoasVindas {
+    position: fixed !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
+    width: 100% !important;
+    max-width: 430px !important;
+    z-index: 70 !important;
+}
+
+.app-mobile-shell #toastContainer {
+    position: fixed !important;
+    bottom: 20px !important;
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
+    width: 100% !important;
+    max-width: 398px !important;
+    z-index: 80 !important;
+}
+
+@media (max-width: 430px) {
+    .app-mobile-shell #modalBoasVindas {
+        left: 0 !important;
+        transform: none !important;
+        max-width: 100% !important;
+    }
+
+    .app-mobile-shell #toastContainer {
+        left: 16px !important;
+        right: 16px !important;
+        transform: none !important;
+        width: auto !important;
+        max-width: none !important;
+    }
+}
+
+/* Largura total e alinhamento uniforme para todos os cards em Sensores e Câmeras IP */
+.app-mobile-shell #gridSensores,
+.app-mobile-shell #gridCameras {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 16px !important;
+    width: 100% !important;
+}
+
+.app-mobile-shell #gridSensores > *,
+.app-mobile-shell #gridCameras > * {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 100% !important;
+    flex: 0 0 100% !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+}
+
+.app-mobile-shell #gridSensores > * > div,
+.app-mobile-shell #gridCameras > * > div {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+}
+
+.app-mobile-shell #gridSensores .flex,
+.app-mobile-shell #gridCameras .flex {
+    flex-wrap: wrap !important;
+    min-width: 0 !important;
+}
+
+.app-mobile-shell #gridSensores h3,
+.app-mobile-shell #gridCameras h3 {
+    white-space: nowrap !important;
+    font-size: 1.15rem !important;
+}
+
+.app-mobile-shell #gridSensores span,
+.app-mobile-shell #gridCameras span {
+    max-width: 100% !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+}
+
+.app-mobile-shell #gridCameras button {
+    width: 100% !important;
+    white-space: nowrap !important;
+    font-size: 0.78rem !important;
+}
+
+/* Corrige a largura de todos os cards de sensores dentro de #listaSensoresFrota */
+.app-mobile-shell #listaSensoresFrota,
+.app-mobile-shell #listaSensoresFrota > div,
+.app-mobile-shell #listaSensoresFrota > div > div {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+}
+
+.app-mobile-shell #listaSensoresFrota > div > div {
+    flex-direction: column !important;
+    align-items: stretch !important;
+}
+
+.app-mobile-shell #listaSensoresFrota .flex {
+    flex-wrap: wrap !important;
+    min-width: 0 !important;
+}
+
+.app-mobile-shell #listaSensoresFrota button {
+    width: 100% !important;
+    justify-content: center !important;
+}

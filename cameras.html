@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>VigiVan - Monitoramento de Câmeras</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <meta name="theme-color" content="#09090b">
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="mobile.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        @keyframes pulse-alert {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { transform: scale(1.01); box-shadow: 0 0 0 15px rgba(239, 68, 68, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+        .pulse-danger { animation: pulse-alert 1.5s infinite; }
+        
+        @keyframes slideIn {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .toast-enter { animation: slideIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="bg-zinc-950 text-slate-100 min-h-screen flex flex-col md:flex-row overflow-x-hidden">
+
+    <!-- MENU LATERAL -->
+    <aside class="w-full md:w-72 bg-black/90 border-r border-zinc-800/80 p-6 flex flex-col justify-between shrink-0 shadow-2xl">
+        <div class="space-y-8">
+            <div class="w-full flex items-center justify-center">
+                <img src="logo2.png" alt="Logo VigiVan" class="w-full h-auto object-contain">
+            </div>
+
+            <nav class="space-y-2">
+                <a href="painel.html" class="flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-zinc-400 hover:text-amber-400 hover:bg-zinc-900/50 font-medium text-sm transition-all">
+                    <i data-lucide="home" class="w-5 h-5"></i>
+                    <span>Início</span>
+                </a>
+                <a href="sensores.html" class="flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-zinc-400 hover:text-amber-400 hover:bg-zinc-900/50 font-medium text-sm transition-all">
+                    <i data-lucide="radar" class="w-5 h-5"></i>
+                    <span>Sensores</span>
+                </a>
+                <a href="cameras.html" class="flex items-center gap-3.5 px-4 py-3.5 rounded-2xl bg-amber-400 text-black font-bold text-sm shadow-lg shadow-amber-400/20 transition-all">
+                    <i data-lucide="video" class="w-5 h-5"></i>
+                    <span>Câmeras IP</span>
+                </a>
+                <a href="perfil.html" class="flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-zinc-400 hover:text-amber-400 hover:bg-zinc-900/50 font-medium text-sm transition-all">
+                    <i data-lucide="user" class="w-5 h-5"></i>
+                    <span>Meu Perfil</span>
+                </a>
+                <a href="alertas.html" class="flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-zinc-400 hover:text-amber-400 hover:bg-zinc-900/50 font-medium text-sm transition-all">
+                    <i data-lucide="bell" class="w-5 h-5"></i>
+                    <span>Alertas</span>
+                </a>
+                <a href="config.html" class="flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-zinc-400 hover:text-amber-400 hover:bg-zinc-900/50 font-medium text-sm transition-all">
+                    <i data-lucide="settings" class="w-5 h-5"></i>
+                    <span>Configurações</span>
+                </a>
+                <a href="ajuda.html" class="flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-zinc-400 hover:text-amber-400 hover:bg-zinc-900/50 font-medium text-sm transition-all">
+                    <i data-lucide="help-circle" class="w-5 h-5"></i>
+                    <span>Ajuda</span>
+                </a>
+            </nav>
+        </div>
+
+        <div class="pt-6 border-t border-zinc-800/50 text-center">
+            <a href="painel.html" class="inline-flex items-center gap-2 text-xs text-zinc-400 hover:text-amber-400 transition-colors">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i> Voltar ao Painel
+            </a>
+        </div>
+    </aside>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="flex-1 p-6 md:p-10 max-w-6xl mx-auto w-full space-y-8">
+        
+        <header class="pb-6 border-b border-zinc-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <span class="text-xs text-amber-500 font-semibold tracking-wider uppercase">Circuito Fechado IoT</span>
+                <h2 class="text-2xl md:text-3xl font-extrabold text-white">Monitoramento de Câmeras ao Vivo</h2>
+                <p class="text-xs text-zinc-400 mt-1">Identificação por cor sincronizada com cada veículo da frota.</p>
+            </div>
+            <div class="inline-flex items-center gap-2 bg-amber-400/10 border border-amber-400/30 text-amber-400 px-3.5 py-2 rounded-xl text-xs font-semibold">
+                <i data-lucide="wifi" class="w-4 h-4"></i> Streaming HD Ativo
+            </div>
+        </header>
+
+        <!-- GRID DE CÂMERAS -->
+        <section id="gridCameras" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Preenchido via JS -->
+        </section>
+
+    </main>
+
+    <!-- NOTIFICAÇÃO TOAST FLUTUANTE (SUBSTITUI O ALERT DO NAVEGADOR) -->
+    <div id="toastContainer" class="fixed bottom-6 right-6 z-50 flex flex-col gap-3 pointer-events-none"></div>
+
+    <script src="navegacao-mobile.js"></script>
+
+    <script>
+        const CORES_FROTA = [
+            { nome: 'Ciano', hex: '#00fdfd', bg: 'rgba(0, 253, 253, 0.15)', border: 'rgba(0, 253, 253, 0.5)' },
+            { nome: 'Azul', hex: '#38bdf8', bg: 'rgba(56, 189, 248, 0.15)', border: 'rgba(56, 189, 248, 0.5)' },
+            { nome: 'Branco', hex: '#f4f4f5', bg: 'rgba(244, 244, 245, 0.15)', border: 'rgba(244, 244, 245, 0.5)' },
+            { nome: 'Roxo', hex: '#a78bfa', bg: 'rgba(167, 139, 250, 0.15)', border: 'rgba(167, 139, 250, 0.5)' },
+            { nome: 'Laranja', hex: '#fb923c', bg: 'rgba(251, 146, 60, 0.15)', border: 'rgba(251, 146, 60, 0.5)' },
+            { nome: 'Rosa', hex: '#f472b6', bg: 'rgba(244, 114, 182, 0.15)', border: 'rgba(244, 114, 182, 0.5)' },
+            { nome: 'Marrom', hex: '#b45309', bg: 'rgba(180, 83, 9, 0.15)', border: 'rgba(180, 83, 9, 0.5)' },
+        ];
+
+        let listaPlacas = [];
+        let estadoFrota = {};
+
+        document.addEventListener('DOMContentLoaded', () => {
+            carregarDadosFrota();
+            renderizarCameras();
+        });
+
+        function carregarDadosFrota() {
+            listaPlacas = JSON.parse(localStorage.getItem('frotaPlacasVigiVan')) || ['ABC1D23', 'XYZ9K87'];
+            estadoFrota = JSON.parse(localStorage.getItem('estadoFrotaVigiVan')) || {};
+        }
+
+        function renderizarCameras() {
+            const grid = document.getElementById('gridCameras');
+            grid.innerHTML = '';
+
+            if (listaPlacas.length === 0) {
+                grid.innerHTML = `<div class="col-span-full bg-zinc-900 border border-zinc-800 p-8 rounded-3xl text-center text-zinc-400">Nenhuma van cadastrada na frota. Vá em <strong>Configurações</strong> para adicionar veículos.</div>`;
+                return;
+            }
+
+            listaPlacas.forEach((placa, index) => {
+                const st = estadoFrota[placa] || { ligado: false, emergencia: false };
+                const cor = CORES_FROTA[index % CORES_FROTA.length];
+
+                let statusBadge = `<span class="bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 text-[10px] font-bold px-2.5 py-1 rounded-md flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span> ONLINE</span>`;
+                let bordaCard = "border-zinc-800 bg-zinc-900/90";
+                let mensagemCamera = "Interior limpo • Sem ocupantes";
+
+                if (st.emergencia) {
+                    bordaCard = "border-red-500 bg-red-950/80 pulse-danger";
+                    statusBadge = `<span class="bg-red-500 text-white text-[10px] font-extrabold px-2.5 py-1 rounded-md animate-pulse">🚨 MOVIMENTO DETECTADO</span>`;
+                    mensagemCamera = "ATENÇÃO: Possível criança ou objeto detectado!";
+                } else if (!st.ligado) {
+                    mensagemCamera = "Modo Rota (Transmissão em segundo plano)";
+                }
+
+                const cardHTML = `
+                    <div class="border-2 ${bordaCard} rounded-3xl p-5 shadow-xl flex flex-col justify-between space-y-4 transition-all relative overflow-hidden">
+                        <div class="absolute top-0 left-0 right-0 h-1.5" style="background-color: ${cor.hex};"></div>
+
+                        <div class="flex items-center justify-between pt-1">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h3 class="text-sm font-extrabold text-white">Van 0${index + 1}</h3>
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded border" style="background-color: ${cor.bg}; border-color: ${cor.border}; color: ${cor.hex};">${cor.nome}</span>
+                                </div>
+                                <span class="text-xs font-mono text-zinc-300 mt-0.5 block">${placa}</span>
+                            </div>
+                            ${statusBadge}
+                        </div>
+
+                        <div class="relative w-full h-48 bg-black rounded-2xl overflow-hidden border border-zinc-800 flex items-center justify-center group shadow-inner">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/30 z-10"></div>
+                            
+                            <div class="absolute inset-0 flex flex-col items-center justify-center text-zinc-600 z-0">
+                                <i data-lucide="video" class="w-12 h-12 mb-2 text-zinc-700 animate-pulse"></i>
+                                <span class="text-[10px] font-mono tracking-widest text-zinc-500">CAM-INTERNA-HD</span>
+                            </div>
+
+                            <div class="absolute inset-0 z-20 flex items-center justify-center p-4 text-center pointer-events-none">
+                                ${st.emergencia ? '<div class="bg-red-600/90 text-white text-xs font-bold px-3 py-1.5 rounded-xl border border-red-400 animate-bounce">⚠️ VERIFICAR BANCOS TRASEIROS</div>' : ''}
+                            </div>
+
+                            <div class="absolute bottom-3 left-3 right-3 z-20 flex items-center justify-between text-[10px] text-zinc-300 font-mono">
+                                <span class="bg-black/60 px-2 py-0.5 rounded backdrop-blur-sm">REC ● 30 FPS</span>
+                                <span class="bg-black/60 px-2 py-0.5 rounded backdrop-blur-sm" style="color: ${cor.hex};">${st.ligado ? 'Vigília Ativa' : 'Modo Rota'}</span>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2">
+                            <p class="text-[11px] text-zinc-400 text-center">${mensagemCamera}</p>
+                            <button onclick="acionarFlashCamera('${placa}', ${index + 1})" class="w-full bg-zinc-800 hover:bg-zinc-700 text-white font-semibold text-xs py-2.5 rounded-xl border border-zinc-700 transition-all flex items-center justify-center gap-2 cursor-pointer">
+                                <i data-lucide="camera" class="w-4 h-4" style="color: ${cor.hex};"></i> Capturar Foto Instantânea
+                            </button>
+                        </div>
+                    </div>
+                `;
+                grid.innerHTML += cardHTML;
+            });
+
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function acionarFlashCamera(placa, numVan) {
+            const novoAlerta = {
+                id: Date.now(),
+                titulo: `📸 Foto Capturada - Van 0${numVan} (${placa})`,
+                descricao: `Captura de imagem instantânea realizada via circuito fechado de câmeras.`,
+                data: new Date().toLocaleString('pt-BR'),
+                tipo: 'camera'
+            };
+
+            let listaAlertas = JSON.parse(localStorage.getItem('listaAlertasVigiVan')) || [];
+            listaAlertas.unshift(novoAlerta);
+            localStorage.setItem('listaAlertasVigiVan', JSON.stringify(listaAlertas));
+
+            mostrarToast(`📸 Foto da Van ${placa} salva e enviada para Alertas!`);
+        }
+
+        function mostrarToast(mensagem) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = "pointer-events-auto bg-zinc-900 border border-amber-400/40 text-white text-xs font-bold px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3 toast-enter";
+            toast.innerHTML = `
+                <div class="w-7 h-7 rounded-xl bg-amber-400/20 text-amber-400 flex items-center justify-center shrink-0 border border-amber-400/30">
+                    <i data-lucide="check" class="w-4 h-4"></i>
+                </div>
+                <span>${mensagem}</span>
+            `;
+            container.appendChild(toast);
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(10px)';
+                toast.style.transition = 'all 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+    </script>
+</body>
+</html>

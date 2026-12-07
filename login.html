@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>VigiVan - Entrar no Sistema</title>
+    <meta name="theme-color" content="#09090b">
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="mobile.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style> body { font-family: 'Inter', sans-serif; } </style>
+</head>
+<body data-sem-barra="true" class="bg-black text-slate-100 min-h-screen flex items-center justify-center p-4">
+
+    <div class="w-full max-w-md bg-zinc-900/90 backdrop-blur-xl border border-amber-500/30 rounded-3xl p-6 sm:p-8 shadow-2xl shadow-amber-500/10 space-y-6">
+        
+        <!-- Logo e Cabeçalho -->
+        <div class="text-center space-y-3">
+            <div class="w-20 h-20 mx-auto rounded-2xl overflow-hidden border-2 border-amber-400 shadow-lg shadow-amber-400/20 bg-black flex items-center justify-center">
+                <img src="logo.png" alt="Logo VigiVan" class="w-full h-full object-cover">
+            </div>
+            <div>
+                <h1 class="text-2xl font-extrabold tracking-tight text-white">VigiVan</h1>
+                <p class="text-xs text-amber-400 font-medium tracking-wide uppercase mt-0.5">Detecta • Avisa • Protege</p>
+            </div>
+        </div>
+
+        <form onsubmit="realizarLogin(event)" class="space-y-4">
+            <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1.5">E-mail ou CPF</label>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-amber-500 pointer-events-none">
+                        <i data-lucide="mail" class="w-4 h-4"></i>
+                    </span>
+                    <input type="email" id="loginEmail" required placeholder="motorista@vigivan.com" 
+                        class="w-full bg-black/60 border border-zinc-800 text-slate-100 text-sm rounded-xl pl-10 pr-4 py-3 focus:outline-none focus:ring-2 focus:ring-amber-500 transition-all">
+                </div>
+            </div>
+
+            <div>
+                <div class="flex items-center justify-between mb-1.5">
+                    <label class="block text-xs font-medium text-slate-300">Senha de Acesso</label>
+                    <a href="senha.html" class="text-xs text-amber-400 hover:text-amber-300 transition-colors">Esqueceu a senha?</a>
+                </div>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-amber-500 pointer-events-none">
+                        <i data-lucide="lock" class="w-4 h-4"></i>
+                    </span>
+                    <input type="password" id="loginSenha" required placeholder="••••••••" 
+                        class="w-full bg-black/60 border border-zinc-800 text-slate-100 text-sm rounded-xl pl-10 pr-10 py-3 focus:outline-none focus:ring-2 focus:ring-amber-500 transition-all">
+                    <button type="button" onclick="alternarVisibilidadeLogin()" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-200">
+                        <i data-lucide="eye" id="iconeOlhoLogin" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" id="btnLogin"
+                class="w-full bg-amber-400 hover:bg-amber-300 active:scale-[0.99] text-black font-bold py-3.5 px-4 rounded-xl shadow-lg shadow-amber-400/20 transition-all flex items-center justify-center gap-2 mt-2 cursor-pointer">
+                <span id="btnLoginText">Acessar Painel VigiVan</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+        </form>
+
+        <div class="relative flex py-1 items-center">
+            <div class="flex-grow border-t border-zinc-800"></div>
+            <span class="flex-shrink mx-4 text-zinc-500 text-[10px] uppercase tracking-wider">Novo motorista?</span>
+            <div class="flex-grow border-t border-zinc-800"></div>
+        </div>
+
+        <div class="text-center">
+            <a href="cadastro.html" class="w-full bg-zinc-800/80 hover:bg-zinc-800 border border-zinc-700 text-amber-400 text-xs font-semibold py-3 px-4 rounded-xl transition-all flex items-center justify-center gap-2">
+                <i data-lucide="user-plus" class="w-4 h-4"></i>
+                <span>Cadastrar nova Van Escolar</span>
+            </a>
+        </div>
+    </div>
+
+    <script src="transicao.js"></script>
+    <script src="navegacao-mobile.js"></script>
+
+    <script>
+        lucide.createIcons();
+
+        function alternarVisibilidadeLogin() {
+            const inputSenha = document.getElementById('loginSenha');
+            const icone = document.getElementById('iconeOlhoLogin');
+            if (inputSenha.type === 'password') {
+                inputSenha.type = 'text';
+                icone.setAttribute('data-lucide', 'eye-off');
+            } else {
+                inputSenha.type = 'password';
+                icone.setAttribute('data-lucide', 'eye');
+            }
+            lucide.createIcons();
+        }
+
+        function realizarLogin(e) {
+            e.preventDefault();
+            localStorage.setItem('usuarioLogadoVigiVan', 'true');
+            // Quem já entra com conta não precisa ver o tour nem o pedido inicial de notificação
+            localStorage.setItem('tutorialVigiVanVisto', 'true');
+            localStorage.setItem('notificacoesVigiVanRespondido', 'true');
+
+            if (typeof navegarComCarregamento === 'function') {
+                navegarComCarregamento(
+                    'painel.html',
+                    'Autenticando Acesso...',
+                    'Conectando com os sensores e câmeras da sua frota',
+                    1200
+                );
+            } else {
+                window.location.replace("painel.html");
+            }
+        }
+    </script>
+</body>
+</html>
