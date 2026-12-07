@@ -702,4 +702,4 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('online', gerenciarTelaOffline);
     window.addEventListener('offline', gerenciarTelaOffline);
     document.addEventListener('DOMContentLoaded', gerenciarTelaOffline);
-})();
+})()

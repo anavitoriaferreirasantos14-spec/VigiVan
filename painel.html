@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
+    <script src="carregando.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>VigiVan - Painel de Controle</title>
     <script src="https://cdn.tailwindcss.com"></script>
@@ -12,6 +13,16 @@
     <link rel="stylesheet" href="mobile.css">
     <style>
         body { font-family: 'Inter', sans-serif; }
+
+        /* CORREÇÃO: esconde o menu antigo antes mesmo de o JavaScript rodar */
+        body > aside:not(#appDrawer),
+        .app-mobile-shell > aside:not(#appDrawer) {
+            display: none !important;
+        }
+
+        /* CORREÇÃO: não mostra o app antes de o tour estar montado */
+        html.tour-pendente { background: #09090b; }
+        html.tour-pendente body { visibility: hidden; }
 
         /* Moldura estilo celular quando aberto em tela larga (PC) */
         @media (min-width: 768px) {
@@ -75,6 +86,15 @@
             animation: fundo-emergencia-pulso 2.2s ease-in-out infinite;
         }
     </style>
+    <script>
+        // CORREÇÃO: no primeiro acesso, mostra o app e o tour juntos
+        if (!localStorage.getItem('tutorialVigiVanVisto')) {
+            document.documentElement.classList.add('tour-pendente');
+            document.addEventListener('DOMContentLoaded', () => {
+                setTimeout(() => document.documentElement.classList.remove('tour-pendente'));
+            });
+        }
+    </script>
 </head>
 <body class="modo-celular-pc bg-zinc-950 text-slate-100 min-h-screen flex flex-col md:flex-row overflow-x-hidden">
 
