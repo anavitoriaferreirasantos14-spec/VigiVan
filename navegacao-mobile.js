@@ -45,6 +45,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const fecharMenuImediato = () => {
         const drawerAtual = document.getElementById('appDrawer');
         const backdropAtual = document.getElementById('appDrawerBackdrop');
+        const popAtual = document.getElementById('vv-account-popover');
+        if (popAtual) popAtual.classList.add('hidden');
         if (drawerAtual) {
             drawerAtual.classList.remove('aberto');
             drawerAtual.style.opacity = '0';
@@ -146,7 +148,7 @@ document.addEventListener('DOMContentLoaded', () => {
         drawer.innerHTML = `
             <div class="space-y-4">
                 <div class="flex items-center justify-between pb-3 border-b border-zinc-800/80">
-                    <img src="logo2.png" alt="Logo VigiVan" class="h 25 w-auto max-w-[170px] object-contain">
+                    <img src="logo2.png" alt="Logo VigiVan" class="h-8 w-auto max-w-[170px] object-contain">
                     <button type="button" id="btnFecharDrawer" aria-label="Fechar menu" class="w-8 h-8 rounded-lg bg-zinc-900 text-zinc-400 hover:text-white flex items-center justify-center border border-zinc-800 cursor-pointer">
                         <i data-lucide="x" class="w-4 h-4"></i>
                     </button>
@@ -155,11 +157,43 @@ document.addEventListener('DOMContentLoaded', () => {
                     ${linksHtml}
                 </nav>
             </div>
-            <div class="pt-3 border-t border-zinc-800/70 space-y-2">
+
+            <div class="pt-3 border-t border-zinc-800/70 space-y-2 relative" id="vv-drawer-footer">
                 <button type="button" id="btnSairDrawer" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 font-bold text-xs transition-colors cursor-pointer">
                     <i data-lucide="log-out" class="w-4 h-4"></i>
                     <span>Sair da Conta</span>
                 </button>
+
+                <!-- Lista de contas (abre dentro da barra lateral) -->
+                <div id="vv-account-popover"
+                     class="hidden w-full bg-[#1f1f21] border border-zinc-700/80 rounded-2xl shadow-2xl p-1.5">
+                    <div id="vv-saved-accounts-list" class="max-h-52 overflow-y-auto space-y-0.5"></div>
+
+                    <div class="my-1 border-t border-zinc-700/70"></div>
+
+                    <button type="button" id="btnAdicionarContaMenu"
+                            class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium text-zinc-100 hover:bg-white/10 transition-colors text-left cursor-pointer">
+                        <span class="w-5 flex items-center justify-center text-lg leading-none text-zinc-200">+</span>
+                        <span>Adicionar conta</span>
+                    </button>
+                </div>
+
+                <!-- Cartão de conta EMBAIXO de Sair da Conta -->
+                <button type="button" id="vv-account-trigger"
+                        class="w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-2xl bg-[#1c1c1e] hover:bg-[#262629] border border-zinc-800 transition-colors text-left cursor-pointer">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div id="vv-active-avatar"
+                             class="w-8 h-8 rounded-full bg-[#389888] text-white font-semibold text-xs flex items-center justify-center shrink-0 overflow-hidden">
+                            AV
+                        </div>
+                        <div class="min-w-0">
+                            <p id="vv-active-name" class="text-xs font-medium text-white truncate leading-tight">Ana Vitória</p>
+                            <p id="vv-active-email" class="text-[10px] text-zinc-400 truncate leading-tight mt-0.5">motorista@vigivan.com</p>
+                        </div>
+                    </div>
+                    <i data-lucide="chevron-right" class="w-4 h-4 text-zinc-400 shrink-0"></i>
+                </button>
+
                 <div class="text-[10px] text-zinc-500 text-center">
                     VigiVan • Detecta • Avisa • Protege
                 </div>
@@ -182,6 +216,10 @@ document.addEventListener('DOMContentLoaded', () => {
             drawer.style.opacity = aberto ? '1' : '0';
             drawer.style.pointerEvents = aberto ? 'auto' : 'none';
             drawer.style.transform = aberto ? 'translateX(0)' : 'translateX(-110%)';
+            if (!aberto) {
+                const pop = document.getElementById('vv-account-popover');
+                if (pop) pop.classList.add('hidden');
+            }
         };
 
         atualizarEstadoDrawer(false);
@@ -190,6 +228,9 @@ document.addEventListener('DOMContentLoaded', () => {
             drawer.classList.add('aberto');
             backdrop.classList.add('aberto');
             atualizarEstadoDrawer(true);
+            if (typeof window.vvRenderizarTrocaConta === 'function') {
+                window.vvRenderizarTrocaConta();
+            }
             if (typeof lucide !== 'undefined') {
                 lucide.createIcons();
             }
@@ -227,12 +268,183 @@ document.addEventListener('DOMContentLoaded', () => {
         drawer.querySelector('#btnFecharDrawer').addEventListener('click', fecharMenu);
         drawer.querySelector('#btnSairDrawer').addEventListener('click', executarLogout);
         backdrop.addEventListener('click', fecharMenu);
+
+        drawer.querySelector('#vv-account-trigger').addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const pop = document.getElementById('vv-account-popover');
+            if (pop) {
+                if (typeof window.vvRenderizarTrocaConta === 'function') {
+                    window.vvRenderizarTrocaConta();
+                }
+                pop.classList.toggle('hidden');
+            }
+        });
+
+        drawer.querySelector('#btnAdicionarContaMenu').addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            window.location.href = 'login.html?novaConta=1';
+        });
+    }
+
+    if (typeof window.vvRenderizarTrocaConta === 'function') {
+        window.vvRenderizarTrocaConta();
     }
 
     if (typeof lucide !== 'undefined') {
         lucide.createIcons();
     }
 });
+
+// === SISTEMA DE TROCA DE CONTAS ===
+(() => {
+    const IMAGEM_TROCA = 'mascote-troca.png';
+    const ler = (chave) => localStorage.getItem(chave);
+
+    function getContas() {
+        try {
+            const lista = JSON.parse(ler('vigivan_contas_salvas'));
+            // ignora registros incompletos deixados por versões antigas
+            return Array.isArray(lista)
+                ? lista.filter(c => c && typeof c.email === 'string' && c.nome)
+                : [];
+        } catch {
+            return [];
+        }
+    }
+
+    function salvarConta(conta) {
+        if (!conta || !conta.email) return;
+        const contas = getContas();
+        const i = contas.findIndex(c => c.email.toLowerCase() === conta.email.toLowerCase());
+        if (i >= 0) {
+            contas[i] = { ...contas[i], ...conta };
+        } else {
+            contas.push(conta);
+        }
+        localStorage.setItem('vigivan_contas_salvas', JSON.stringify(contas));
+    }
+
+    const contaAtual = () => ({
+        nome: ler('nomeMotorista') || 'Ana Vitória',
+        email: ler('emailMotorista') || 'motorista@vigivan.com',
+        foto: ler('fotoPerfilReal') || ''
+    });
+
+    function ativarConta(conta) {
+        localStorage.setItem('nomeMotorista', conta.nome);
+        localStorage.setItem('emailMotorista', conta.email);
+        if (conta.foto) {
+            localStorage.setItem('fotoPerfilReal', conta.foto);
+        } else {
+            localStorage.removeItem('fotoPerfilReal');
+        }
+        localStorage.setItem('usuarioLogadoVigiVan', 'true');
+    }
+
+    function iniciais(nome) {
+        const p = (nome || 'AV').trim().split(/\s+/);
+        return (p.length === 1 ? p[0].slice(0, 2) : p[0][0] + p[p.length - 1][0]).toUpperCase();
+    }
+
+    // Evita que um texto digitado vire código na tela
+    const limpar = (texto) => String(texto)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
+    const avatar = (c) => c.foto
+        ? `<img src="${limpar(c.foto)}" alt="" class="w-full h-full object-cover">`
+        : limpar(iniciais(c.nome));
+
+    // Guarda a conta quando alguém faz login
+    document.addEventListener('submit', (e) => {
+        const campo = e.target.querySelector('#loginEmail');
+        if (!campo || !campo.value.trim()) return;
+
+        const email = campo.value.trim();
+        const adicionando = new URLSearchParams(window.location.search).has('novaConta');
+        const primeiraVez = !adicionando && !ler('emailMotorista');
+        if (!primeiraVez) salvarConta(contaAtual());
+
+        const existente = getContas().find(c => c.email.toLowerCase() === email.toLowerCase());
+        const conta = existente || {
+            nome: (primeiraVez && ler('nomeMotorista')) || email.split('@')[0],
+            email,
+            foto: (primeiraVez && ler('fotoPerfilReal')) || ''
+        };
+        ativarConta(conta);
+        salvarConta(conta);
+    }, true);
+
+    // Janela "Tem certeza?" com o mascote
+    function confirmarTroca(conta) {
+        if (document.getElementById('modalTrocaConta')) return;
+
+        const fundo = document.createElement('div');
+        fundo.id = 'modalTrocaConta';
+        fundo.style.cssText = 'position:fixed;inset:0;z-index:10010;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.85);';
+        fundo.innerHTML = `
+            <div role="dialog" aria-modal="true" style="width:100%;max-width:330px;max-height:100%;overflow-y:auto;background:#18181b;border:1px solid rgba(251,191,36,.4);border-radius:24px;padding:22px;text-align:center;color:#fff;">
+                <img src="${IMAGEM_TROCA}" alt="Mascote VigiVan" style="width:160px;max-width:60%;margin:0 auto 8px;display:block;">
+                <h3 style="font-size:18px;font-weight:800;margin:0 0 6px;">Tem certeza?</h3>
+                <p style="font-size:13px;color:#a1a1aa;margin:0 0 18px;">Você vai trocar para a conta de <strong id="nomeTroca" style="color:#fbbf24;"></strong>.</p>
+                <div style="display:flex;gap:10px;">
+                    <button type="button" id="btnCancelarTroca" style="flex:1;padding:12px;border:0;border-radius:12px;background:#27272a;color:#d4d4d8;font-weight:700;cursor:pointer;">Cancelar</button>
+                    <button type="button" id="btnConfirmarTroca" style="flex:1;padding:12px;border:0;border-radius:12px;background:#fbbf24;color:#000;font-weight:800;cursor:pointer;">Sim, trocar</button>
+                </div>
+            </div>`;
+
+        document.body.appendChild(fundo);
+        fundo.querySelector('#nomeTroca').textContent = conta.nome;
+        fundo.querySelector('#btnCancelarTroca').onclick = () => fundo.remove();
+        fundo.querySelector('#btnConfirmarTroca').onclick = () => {
+            ativarConta(conta);
+            window.location.reload();
+        };
+    }
+
+    window.vvSalvarContaNaLista = salvarConta;
+
+    window.vvSelecionarConta = (i) => {
+        const conta = getContas()[i];
+        if (!conta || conta.email.toLowerCase() === contaAtual().email.toLowerCase()) return;
+        confirmarTroca(conta);
+    };
+
+    window.vvRenderizarTrocaConta = () => {
+        const lista = document.getElementById('vv-saved-accounts-list');
+        if (!lista) return;
+
+        const atual = contaAtual();
+        salvarConta(atual);
+
+        document.getElementById('vv-active-avatar').innerHTML = avatar(atual);
+        document.getElementById('vv-active-name').textContent = atual.nome;
+        document.getElementById('vv-active-email').textContent = atual.email;
+
+        lista.innerHTML = getContas().map((c, i) => `
+            <button type="button" onclick="window.vvSelecionarConta(${i})" class="w-full flex items-center gap-2.5 px-2 py-2 rounded-xl hover:bg-white/10 transition-colors text-left cursor-pointer">
+                <span class="w-8 h-8 rounded-full bg-[#389888] text-white font-semibold text-xs flex items-center justify-center shrink-0 overflow-hidden">${avatar(c)}</span>
+                <span class="min-w-0 flex-1">
+                    <span class="block text-xs font-medium text-white truncate">${limpar(c.nome)}</span>
+                    <span class="block text-[10px] text-zinc-400 truncate">${limpar(c.email)}</span>
+                </span>
+                ${c.email.toLowerCase() === atual.email.toLowerCase() ? '<span class="text-white text-sm font-bold shrink-0">✓</span>' : ''}
+            </button>
+        `).join('');
+    };
+
+    document.addEventListener('click', (e) => {
+        const footer = document.getElementById('vv-drawer-footer');
+        const pop = document.getElementById('vv-account-popover');
+        if (footer && pop && !footer.contains(e.target)) {
+            pop.classList.add('hidden');
+        }
+    });
+})();
 
 // Substitui o alert nativo do navegador por um aviso estilizado no formato do app (430px)
 (() => {
@@ -645,7 +857,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 color: #f4f4f5;
             `;
             toast.innerHTML = `
-                <img src="${MIDIA_ONLINE}" alt="Viko online" style="width: 42px; height: 42px; object-fit: contain; flex-shrink: 0;" onerror="this.src='viko.png'">
+                <img src="${MIDIA_ONLINE}" alt="Viko online" style="width: 42px; height: 42px; object-fit: contain; flex-shrink: 0;" onerror="this.onerror=null;this.src='viko.png'">
                 <div style="text-align: left; min-width: 0; flex: 1;">
                     <div style="font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #34d399;">Conexão Restaurada</div>
                     <div style="font-size: 12px; font-weight: 700; color: #ffffff;">A internet voltou! O Viko já reconectou.</div>
@@ -661,45 +873,74 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 3500);
     }
 
-    function gerenciarTelaOffline() {
-        const offline = !navigator.onLine;
+    function garantirOverlayOffline() {
         const shell = document.querySelector('.app-mobile-shell') || document.body;
-        let tela = document.getElementById('vigivanTelaSemInternet');
+        let overlay = document.getElementById('vigivanOverlayOffline');
 
-        if (offline && !tela) {
-            tela = document.createElement('div');
-            tela.id = 'vigivanTelaSemInternet';
-            tela.style.cssText = `
+        if (!overlay) {
+            overlay = document.createElement('div');
+            overlay.id = 'vigivanOverlayOffline';
+            overlay.style.cssText = `
                 position: fixed;
-                inset: 0;
+                top: 0;
+                bottom: 0;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 100%;
+                max-width: 430px;
                 background: rgba(9, 9, 11, 0.96);
-                z-index: 9997;
-                display: flex;
-                flex-direction: column;
+                backdrop-filter: blur(8px);
+                z-index: 9998;
+                display: none;
                 align-items: center;
                 justify-content: center;
-                padding: 24px;
-                text-align: center;
-                color: #f4f4f5;
+                padding: 20px;
+                box-sizing: border-box;
             `;
-            tela.innerHTML = `
-                <img src="${MIDIA_OFFLINE}" alt="Sem conexão" style="width: 110px; height: 110px; object-fit: contain; margin-bottom: 14px;" onerror="this.src='viko.png'">
-                <h4 style="margin: 0 0 6px 0; font-size: 17px; font-weight: 800; color: #ffffff;">Sem conexão com a internet</h4>
-                <p style="margin: 0; font-size: 12px; color: #a1a1aa; max-width: 280px;">O VigiVan continua guardando os dados localmente e sincroniza assim que a rede voltar.</p>
+            if (window.innerWidth <= 430) {
+                overlay.style.left = '0';
+                overlay.style.transform = 'none';
+                overlay.style.maxWidth = '100%';
+            }
+
+            overlay.innerHTML = `
+                <div style="width: 100%; background: #18181b; border: 1.5px solid rgba(251, 191, 36, 0.35); border-radius: 28px; padding: 24px 20px; text-align: center; color: #f4f4f5; box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9);">
+                    <img src="${MIDIA_OFFLINE}" alt="Sem internet" style="width: 112px; height: 112px; object-fit: contain; margin: 0 auto 12px auto;" onerror="this.onerror=null;this.src='viko.png'">
+                    <div style="font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.16em; color: #fbbf24; margin-bottom: 6px;">Modo Offline</div>
+                    <h3 style="margin: 0 0 8px 0; font-size: 18px; font-weight: 800; color: #ffffff;">Sem conexão com a internet</h3>
+                    <p style="margin: 0 0 18px 0; font-size: 12px; line-height: 1.5; color: #a1a1aa;">Verifique seu Wi-Fi ou dados móveis. Assim que a conexão voltar, o VigiVan reconecta automaticamente.</p>
+                    <button type="button" id="btnTentarReconectar" style="width: 100%; background: #fbbf24; color: #09090b; font-weight: 800; font-size: 12px; padding: 12px 16px; border: none; border-radius: 14px; cursor: pointer;">
+                        Tentar Novamente
+                    </button>
+                </div>
             `;
-            shell.appendChild(tela);
-        } else if (!offline && tela) {
-            tela.remove();
+            shell.appendChild(overlay);
+
+            overlay.querySelector('#btnTentarReconectar').addEventListener('click', () => {
+                atualizarEstadoConexao();
+            });
         }
 
-        if (!offline && estavaOffline) {
-            mostrarAvisoVoltouInternet();
-        }
-        estavaOffline = offline;
+        return overlay;
     }
 
-    setInterval(gerenciarTelaOffline, 2500);
-    window.addEventListener('online', gerenciarTelaOffline);
-    window.addEventListener('offline', gerenciarTelaOffline);
-    document.addEventListener('DOMContentLoaded', gerenciarTelaOffline);
-})()
+    function atualizarEstadoConexao() {
+        const offlineAtual = !navigator.onLine;
+        const overlay = garantirOverlayOffline();
+
+        if (offlineAtual) {
+            overlay.style.display = 'flex';
+            estavaOffline = true;
+        } else {
+            overlay.style.display = 'none';
+            if (estavaOffline) {
+                mostrarAvisoVoltouInternet();
+            }
+            estavaOffline = false;
+        }
+    }
+
+    window.addEventListener('online', atualizarEstadoConexao);
+    window.addEventListener('offline', atualizarEstadoConexao);
+    document.addEventListener('DOMContentLoaded', atualizarEstadoConexao);
+})();
