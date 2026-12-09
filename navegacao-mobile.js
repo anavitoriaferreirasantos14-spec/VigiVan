@@ -286,7 +286,7 @@ document.addEventListener('DOMContentLoaded', () => {
         drawer.innerHTML = `
             <div class="space-y-4">
                 <div class="flex items-center justify-between pb-3 border-b border-zinc-800/80">
-                    <img src="logo2.png" alt="Logo VigiVan" class="h-8 w-auto max-w-[170px] object-contain">
+                    <img src="logo2.png" alt="Logo VigiVan" style="height: 55px; width: auto; max-width: 150px;" class="object-contain">
                     <button type="button" id="btnFecharDrawer" aria-label="Fechar menu" class="w-8 h-8 rounded-lg bg-zinc-900 text-zinc-400 hover:text-white flex items-center justify-center border border-zinc-800 cursor-pointer">
                         <i data-lucide="x" class="w-4 h-4"></i>
                     </button>
@@ -1073,10 +1073,8 @@ document.addEventListener('DOMContentLoaded', () => {
             titulo: 'Cada van tem sua cor exclusiva',
             imagemMascote: 'viko2.png',
             falaMascote: 'Repare que cada veículo ganha uma cor e placa próprias para você bater o olho e saber qual van está selecionada.',
-            descricao: 'Use o seletor no topo do painel para alternar entre as vans e cadastre até 7 veículos com motorista em Configurações.',
-            imagemExemplo: 'frota.png',
-            legendaQuadro: 'Quadro • Identificação visual por cor e placa',
-            iconeQuadro: '🎨',
+            descricao: 'Use o seletor no topo do painel para alternar entre as vans e cadastre até 10 veículos com motorista em Configurações.',
+            imagemExemplo: 'frota.jpeg',
             tituloQuadro: 'Van 01 • Ciano • ABC1D23',
             detalheQuadro: 'Cor exclusiva + placa + motorista atribuído'
         },
@@ -1087,8 +1085,6 @@ document.addEventListener('DOMContentLoaded', () => {
             falaMascote: 'Se a van ficou estacionada, ligue a Vigília. Se o motorista saiu para trabalhar, ative o Modo Rota!',
             descricao: 'Na tela de Sensores, você controla cada veículo separadamente ou usa os botões no topo para aplicar em toda a frota.',
             imagemExemplo: 'rota.png',
-            legendaQuadro: 'Quadro • Estados dos sensores da frota',
-            iconeQuadro: '🛡️',
             tituloQuadro: 'Vigília Ativa  |  Modo Rota',
             detalheQuadro: 'Controle individual ou geral para todos os veículos'
         },
@@ -1099,8 +1095,6 @@ document.addEventListener('DOMContentLoaded', () => {
             falaMascote: 'Quer dar uma olhada rápida ou conferir o que aconteceu? As câmeras e os alertas ficam sempre à mão.',
             descricao: 'Em Câmeras IP você captura fotos instantâneas, e em Alertas acompanha tudo o que foi ativado ou disparado. No topo, acesse seu Perfil ou saia da conta.',
             imagemExemplo: 'segurança.png',
-            legendaQuadro: 'Quadro • Captura de câmera e registro de alertas',
-            iconeQuadro: '📸',
             tituloQuadro: 'CAM-INTERNA-HD • Foto Instantânea',
             detalheQuadro: 'Histórico automático em Alertas + Perfil no topo'
         },
@@ -1111,8 +1105,6 @@ document.addEventListener('DOMContentLoaded', () => {
             falaMascote: 'Se o sensor pegar movimento na vigília, o alarme toca, a tela fica vermelha e eu entro em ação na hora!',
             descricao: 'Quando o sensor detecta movimento, o alarme sonoro dispara em pulso, o overlay vermelho aparece com o mascote e as câmeras das vans em alerta (dividindo a tela se houver mais de uma). Para desativar, toque em "Silenciar / Fechar" no topo do alerta ou desligue a emergência no painel/sensores.',
             imagemExemplo: 'emergência.png',
-            legendaQuadro: 'Quadro • Alerta sonoro e tela de emergência',
-            iconeQuadro: '🚨',
             tituloQuadro: 'Alerta Ativo → "Silenciar / Fechar" Desativa',
             detalheQuadro: 'Para o som, encerra os loops e volta ao monitoramento'
         },

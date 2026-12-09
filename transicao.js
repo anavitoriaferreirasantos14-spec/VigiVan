@@ -20,20 +20,10 @@ estiloVigiVanLoader.innerHTML = `
     }
     #vigivanTelaCarregamento {
         position: fixed;
-        top: 0;
-        bottom: 0;
-        left: 50%;
-        transform: translateX(-50%);
+        inset: 0;
         width: 100%;
-        max-width: 430px;
+        height: 100%;
         z-index: 9999;
-    }
-    @media (max-width: 430px) {
-        #vigivanTelaCarregamento {
-            left: 0;
-            transform: none;
-            max-width: 100%;
-        }
     }
 `;
 document.head.appendChild(estiloVigiVanLoader);
@@ -63,10 +53,7 @@ telaLoader.innerHTML = `
 `;
 
 function anexarLoaderAoShell() {
-    const shell = document.querySelector('.app-mobile-shell');
-    if (shell && telaLoader.parentElement !== shell) {
-        shell.appendChild(telaLoader);
-    } else if (!shell && telaLoader.parentElement !== document.body && document.body) {
+    if (document.body && telaLoader.parentElement !== document.body) {
         document.body.appendChild(telaLoader);
     }
 }
