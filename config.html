@@ -94,11 +94,11 @@
 
         <div class="space-y-6">
 
-            <!-- 1. CADASTRO E EDIÇÃO DOS VEÍCULOS DA FROTA (ATÉ 7 CARROS) -->
+            <!-- 1. CADASTRO E EDIÇÃO DOS VEÍCULOS DA FROTA (ATÉ 10 CARROS) -->
             <section class="bg-zinc-900/90 border border-zinc-800 rounded-3xl p-6 space-y-4 shadow-xl">
                 <div class="flex items-center justify-between">
                     <h3 class="text-sm font-bold text-amber-400 flex items-center gap-2">
-                        <i data-lucide="bus" class="w-4 h-4"></i> Gerenciar Frota & Motoristas (Até 7 Vans)
+                        <i data-lucide="bus" class="w-4 h-4"></i> Gerenciar Frota & Motoristas (Até 10 Vans)
                     </h3>
                     <span class="text-[11px] text-zinc-400"></span>
                 </div>
@@ -212,7 +212,39 @@
     <script src="navegacao-mobile.js"></script>
 
     <script>
-        const MAX_VANS = 7;
+        const MAX_VANS = 10;
+
+        // === ISOLAMENTO DE FROTA POR CONTA ===
+        function vvEmailContaAtiva() {
+            return String(localStorage.getItem('emailMotorista') || 'motorista@vigivan.com').trim().toLowerCase();
+        }
+
+        function vvChaveConta(chaveBase) {
+            return `${vvEmailContaAtiva()}__${chaveBase}`;
+        }
+
+        function vvLerJSON(chaveBase, fallback) {
+            const chavePorConta = vvChaveConta(chaveBase);
+            const rawConta = localStorage.getItem(chavePorConta);
+            if (rawConta !== null) {
+                try { return JSON.parse(rawConta); } catch { return fallback; }
+            }
+            const rawLegado = localStorage.getItem(chaveBase);
+            if (rawLegado !== null) {
+                try {
+                    const parsed = JSON.parse(rawLegado);
+                    localStorage.setItem(chavePorConta, JSON.stringify(parsed));
+                    return parsed;
+                } catch { return fallback; }
+            }
+            return fallback;
+        }
+
+        function vvSalvarJSON(chaveBase, valor) {
+            const chavePorConta = vvChaveConta(chaveBase);
+            localStorage.setItem(chavePorConta, JSON.stringify(valor));
+            localStorage.setItem(chaveBase, JSON.stringify(valor));
+        }
 
         (function configurarModalAvisoConfig() {
             const modal = document.getElementById('vigivanModalAvisoConfig');
@@ -234,7 +266,7 @@
 
             window.alert = function (mensagem) {
                 const texto = String(mensagem ?? '');
-                const ehLimite = texto.toLowerCase().includes('limite') || texto.toLowerCase().includes('7 veículos');
+                const ehLimite = texto.toLowerCase().includes('limite') || texto.toLowerCase().includes('10 veículos');
                 tituloEl.textContent = ehLimite ? 'Limite da Frota Atingido' : 'Aviso do Sistema';
                 textoEl.textContent = texto;
                 modal.classList.remove('hidden');
@@ -263,10 +295,10 @@
             const container = document.getElementById('containerInputsVans');
             container.innerHTML = '';
 
-            let vansDetalhadas = JSON.parse(localStorage.getItem('frotaDetalhadaVigiVan'));
+            let vansDetalhadas = vvLerJSON('frotaDetalhadaVigiVan', null);
             
             if (!vansDetalhadas || vansDetalhadas.length === 0) {
-                let placasAntigas = JSON.parse(localStorage.getItem('frotaPlacasVigiVan')) || ['ABC1D23', 'XYZ9K87'];
+                let placasAntigas = vvLerJSON('frotaPlacasVigiVan', ['ABC1D23', 'XYZ9K87']);
                 vansDetalhadas = placasAntigas.map(p => ({ placa: p, motorista: '' }));
             }
 
@@ -297,11 +329,11 @@
         function adicionarNovoCarro() {
             let vansDetalhadas = obterVansDaTela();
             if (vansDetalhadas.length >= MAX_VANS) {
-                alert("⚠️ O limite máximo é de 7 veículos na frota.");
+                alert("⚠️ O limite máximo é de 10 veículos na frota.");
                 return;
             }
             vansDetalhadas.push({ placa: '', motorista: '' });
-            localStorage.setItem('frotaDetalhadaVigiVan', JSON.stringify(vansDetalhadas));
+            vvSalvarJSON('frotaDetalhadaVigiVan', vansDetalhadas);
             carregarInputsVans();
         }
 
@@ -312,7 +344,7 @@
                 return;
             }
             vansDetalhadas.splice(index, 1);
-            localStorage.setItem('frotaDetalhadaVigiVan', JSON.stringify(vansDetalhadas));
+            vvSalvarJSON('frotaDetalhadaVigiVan', vansDetalhadas);
             carregarInputsVans();
         }
 
@@ -335,7 +367,7 @@
         }
 
         function carregarOutrasConfiguracoes() {
-            const dadosSalvos = JSON.parse(localStorage.getItem('configVigiVanHardware'));
+            const dadosSalvos = vvLerJSON('configVigiVanHardware', null);
             if (dadosSalvos) {
                 if (dadosSalvos.sensibilidade) {
                     document.getElementById('rangeSensibilidade').value = dadosSalvos.sensibilidade;
@@ -360,7 +392,7 @@
             let vansDetalhadas = obterVansDaTela();
             let novasPlacas = [];
             let vansValidas = [];
-            let estadoFrota = JSON.parse(localStorage.getItem('estadoFrotaVigiVan')) || {};
+            let estadoFrota = vvLerJSON('estadoFrotaVigiVan', {});
             let novoEstado = {};
 
             for (let i = 0; i < vansDetalhadas.length; i++) {
@@ -383,9 +415,10 @@
                 return;
             }
 
-            localStorage.setItem('frotaPlacasVigiVan', JSON.stringify(novasPlacas));
-            localStorage.setItem('frotaDetalhadaVigiVan', JSON.stringify(vansValidas));
-            localStorage.setItem('estadoFrotaVigiVan', JSON.stringify(novoEstado));
+            vvSalvarJSON('frotaPlacasVigiVan', novasPlacas);
+            vvSalvarJSON('frotaDetalhadaVigiVan', vansValidas);
+            vvSalvarJSON('estadoFrotaVigiVan', novoEstado);
+            localStorage.setItem(vvChaveConta('placaVan'), novasPlacas[0]);
             localStorage.setItem('placaVan', novasPlacas[0]);
 
             const configHardware = {
@@ -396,7 +429,7 @@
                 nomeEmergencia: document.getElementById('inputNomeEmergencia').value,
                 telEmergencia: document.getElementById('inputTelEmergencia').value
             };
-            localStorage.setItem('configVigiVanHardware', JSON.stringify(configHardware));
+            vvSalvarJSON('configVigiVanHardware', configHardware);
 
             if (typeof navegarComCarregamento === 'function') {
                 navegarComCarregamento(

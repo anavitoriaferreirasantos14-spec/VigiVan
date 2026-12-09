@@ -10,7 +10,6 @@
     <style> body { font-family: 'Inter', sans-serif; } </style>
     <meta name="theme-color" content="#09090b">
     <link rel="manifest" href="manifest.json">
-    <div class="login-card w-full max-w-md ...resto igual...">
 </head>
 <body data-sem-barra="true" class="bg-zinc-950 text-slate-100 min-h-screen flex items-center justify-center p-6">
 
@@ -22,7 +21,7 @@
                 <img src="logo.png" alt="Logo VigiVan" class="w-full h-full object-cover">
             </div>
             <h1 class="text-2xl md:text-3xl font-black text-white">Bem-vindo ao VigiVan!</h1>
-            <p class="text-xs md:text-sm text-zinc-400">Configure sua operação escolar agora. Informe seus dados e os veículos da sua frota (até 7 carros).</p>
+            <p class="text-xs md:text-sm text-zinc-400">Configure sua operação escolar agora. Informe seus dados e os veículos da sua frota (até 10 carros).</p>
         </div>
 
         <!-- Formulário de Configuração Inicial -->
@@ -35,7 +34,7 @@
                 </h3>
                 <div>
                     <label class="block text-xs font-medium text-zinc-400 mb-1">Nome Completo do Motorista / Proprietário</label>
-                    <input type="text" id="inputNomeGeral" placeholder class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    <input type="text" id="inputNomeGeral" placeholder="Ex.: Tio Carlos" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
                 </div>
             </div>
 
@@ -45,12 +44,12 @@
                     <h3 class="text-xs font-bold text-amber-400 uppercase tracking-wider flex items-center gap-2">
                         <i data-lucide="truck" class="w-4 h-4"></i> Veículos & Motoristas da Frota
                     </h3>
-                    <span class="text-[10px] bg-zinc-800 text-zinc-300 px-2.5 py-1 rounded-lg font-mono">Até 7 Vans</span>
+                    <span class="text-[10px] bg-zinc-800 text-zinc-300 px-2.5 py-1 rounded-lg font-mono">Até 10 Vans</span>
                 </div>
                 <p class="text-[11px] text-zinc-400">Preencha as placas (7 caracteres exatos) e motoristas dos veículos que rodam na sua operação:</p>
 
                 <div class="space-y-3" id="listaVansSetup">
-                    <!-- Gerado via JavaScript para suportar até 7 veículos -->
+                    <!-- Gerado via JavaScript para suportar até 10 veículos -->
                 </div>
             </div>
 
@@ -67,7 +66,7 @@
     <script src="navegacao-mobile.js"></script>
 
     <script>
-        const MAX_VANS = 7;
+        const MAX_VANS = 10;
 
         document.addEventListener('DOMContentLoaded', () => {
             if (typeof lucide !== 'undefined') lucide.createIcons();
@@ -92,15 +91,16 @@
 
             for (let i = 0; i < MAX_VANS; i++) {
                 let item = frotaDetalhada[i] || { placa: '', motorista: '' };
+                const numeroVan = String(i + 1).padStart(2, '0');
                 let html = `
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 bg-zinc-950 border border-zinc-800/80 rounded-xl">
                         <div>
-                            <label class="block text-[10px] text-zinc-400 mb-1">Van 0${i + 1} - Placa (7 caracteres)</label>
-                            <input type="text" id="setupPlaca_${i}" maxlength="7" oninput="mascaraPlaca(this)" value="${item.placa}" placeholder class="w-full bg-black border border-zinc-800 rounded-lg px-3 py-2 text-xs font-mono text-amber-400 uppercase focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            <label class="block text-[10px] text-zinc-400 mb-1">Van ${numeroVan} - Placa (7 caracteres)</label>
+                            <input type="text" id="setupPlaca_${i}" maxlength="7" oninput="mascaraPlaca(this)" value="${item.placa}" placeholder="ABC1D23" class="w-full bg-black border border-zinc-800 rounded-lg px-3 py-2 text-xs font-mono text-amber-400 uppercase focus:outline-none focus:ring-2 focus:ring-amber-500">
                         </div>
                         <div>
                             <label class="block text-[10px] text-zinc-400 mb-1">Motorista Responsável</label>
-                            <input type="text" id="setupMotorista_${i}" value="${item.motorista}" placeholder class="w-full bg-black border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            <input type="text" id="setupMotorista_${i}" value="${item.motorista}" placeholder="Nome do motorista" class="w-full bg-black border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
                         </div>
                     </div>
                 `;
@@ -123,10 +123,11 @@
             for (let i = 0; i < MAX_VANS; i++) {
                 let placaVal = document.getElementById(`setupPlaca_${i}`).value.trim().toUpperCase();
                 let motVal = document.getElementById(`setupMotorista_${i}`).value.trim();
+                const numeroVan = String(i + 1).padStart(2, '0');
 
                 if (placaVal !== '') {
                     if (placaVal.length !== 7) {
-                        alert(`⚠️ A placa da Van 0${i + 1} ("${placaVal}") deve ter exatamente 7 caracteres!`);
+                        alert(`⚠️ A placa da Van ${numeroVan} ("${placaVal}") deve ter exatamente 7 caracteres!`);
                         return;
                     }
                     novasPlacas.push(placaVal);

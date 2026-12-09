@@ -208,8 +208,11 @@
                         <p class="text-xs font-bold text-white group-hover:text-amber-400 transition-colors" id="nomeMotorista">Olá, Motorista!</p>
                     </a>
                     <div class="h-4 w-[1px] bg-zinc-800"></div>
-                    <button onclick="sairDaConta()" title="Sair da Conta" class="text-zinc-400 hover:text-red-400 transition-colors cursor-pointer">
-                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                    <button type="button" id="btnSomAlarmeTopbar" onclick="alternarSomAlarme()" title="Som do Alarme (Clique: Silenciar/Ligar)" aria-label="Som do Alarme" class="text-amber-400 hover:text-amber-300 transition-colors cursor-pointer">
+                        <i data-lucide="volume-2" id="iconeSomAlarme" class="w-4 h-4"></i>
+                    </button>
+                    <button type="button" id="btnTestarSomTopbar" onclick="testarSomAlarme()" title="Testar Som do Alarme" aria-label="Testar Som do Alarme" class="text-zinc-400 hover:text-emerald-400 transition-colors cursor-pointer">
+                        <i data-lucide="bell-ring" class="w-4 h-4"></i>
                     </button>
                 </div>
             </div>
@@ -302,15 +305,49 @@
     <script src="navegacao-mobile.js"></script>
 
     <script>
-        const CORES_FROTA = [
-            { nome: 'Ciano', hex: '#00fdfd', bg: 'rgba(0, 253, 253, 0.15)', border: 'rgba(0, 253, 253, 0.5)' },
-            { nome: 'Azul', hex: '#38bdf8', bg: 'rgba(56, 189, 248, 0.15)', border: 'rgba(56, 189, 248, 0.5)' },
-            { nome: 'Branco', hex: '#f4f4f5', bg: 'rgba(244, 244, 245, 0.15)', border: 'rgba(244, 244, 245, 0.5)' },
-            { nome: 'Roxo', hex: '#a78bfa', bg: 'rgba(167, 139, 250, 0.15)', border: 'rgba(167, 139, 250, 0.5)' },
-            { nome: 'Laranja', hex: '#fb923c', bg: 'rgba(251, 146, 60, 0.15)', border: 'rgba(251, 146, 60, 0.5)' },
-            { nome: 'Rosa', hex: '#f472b6', bg: 'rgba(244, 114, 182, 0.15)', border: 'rgba(244, 114, 182, 0.5)' },
-            { nome: 'Marrom', hex: '#b45309', bg: 'rgba(180, 83, 9, 0.15)', border: 'rgba(180, 83, 9, 0.5)' },
-        ];
+       const CORES_FROTA = [
+    { nome: 'Ciano', hex: '#00fdfd', bg: 'rgba(0, 253, 253, 0.15)', border: 'rgba(0, 253, 253, 0.5)' },
+    { nome: 'Azul', hex: '#38bdf8', bg: 'rgba(56, 189, 248, 0.15)', border: 'rgba(56, 189, 248, 0.5)' },
+    { nome: 'Branco', hex: '#f4f4f5', bg: 'rgba(244, 244, 245, 0.15)', border: 'rgba(244, 244, 245, 0.5)' },
+    { nome: 'Roxo', hex: '#a78bfa', bg: 'rgba(167, 139, 250, 0.15)', border: 'rgba(167, 139, 250, 0.5)' },
+    { nome: 'Laranja', hex: '#fb923c', bg: 'rgba(251, 146, 60, 0.15)', border: 'rgba(251, 146, 60, 0.5)' },
+    { nome: 'Rosa', hex: '#f472b6', bg: 'rgba(244, 114, 182, 0.15)', border: 'rgba(244, 114, 182, 0.5)' },
+    { nome: 'Marrom', hex: '#b45309', bg: 'rgba(180, 83, 9, 0.15)', border: 'rgba(180, 83, 9, 0.5)' },
+    { nome: 'Esmeralda', hex: '#34d399', bg: 'rgba(52, 211, 153, 0.15)', border: 'rgba(52, 211, 153, 0.5)' },
+    { nome: 'Coral', hex: '#f87171', bg: 'rgba(248, 113, 113, 0.15)', border: 'rgba(248, 113, 113, 0.5)' },
+    { nome: 'Índigo', hex: '#818cf8', bg: 'rgba(129, 140, 248, 0.15)', border: 'rgba(129, 140, 248, 0.5)' },
+];
+        // === ISOLAMENTO DE FROTA POR CONTA ===
+        function vvEmailContaAtiva() {
+            return String(localStorage.getItem('emailMotorista') || 'motorista@vigivan.com').trim().toLowerCase();
+        }
+
+        function vvChaveConta(chaveBase) {
+            return `${vvEmailContaAtiva()}__${chaveBase}`;
+        }
+
+        function vvLerFrotaJSON(chaveBase, fallback) {
+            const chavePorConta = vvChaveConta(chaveBase);
+            const rawConta = localStorage.getItem(chavePorConta);
+            if (rawConta !== null) {
+                try { return JSON.parse(rawConta); } catch { return fallback; }
+            }
+            const rawLegado = localStorage.getItem(chaveBase);
+            if (rawLegado !== null) {
+                try {
+                    const parsed = JSON.parse(rawLegado);
+                    localStorage.setItem(chavePorConta, JSON.stringify(parsed));
+                    return parsed;
+                } catch { return fallback; }
+            }
+            return fallback;
+        }
+
+        function vvSalvarFrotaJSON(chaveBase, valor) {
+            const chavePorConta = vvChaveConta(chaveBase);
+            localStorage.setItem(chavePorConta, JSON.stringify(valor));
+            localStorage.setItem(chaveBase, JSON.stringify(valor));
+        }
 
         let placasCadastradas = [];
         let frotaDetalhada = [];
@@ -320,41 +357,40 @@
         let sequenciaEmergenciaTimer = null;
         let placaEmergenciaAtiva = null;
         let limpadoresCamerasEmergencia = [];
+        let somAlarmeAtivo = localStorage.getItem('somAlarmeVigiVan') !== 'false';
 
-        document.addEventListener('DOMContentLoaded', () => {
+        function atualizarIconeSomAlarme() {
+            const icone = document.getElementById('iconeSomAlarme');
+            const btn = document.getElementById('btnSomAlarmeTopbar');
+            if (!icone) return;
+
+            icone.setAttribute('data-lucide', somAlarmeAtivo ? 'volume-2' : 'volume-x');
+            if (btn) {
+                btn.className = somAlarmeAtivo
+                    ? 'text-amber-400 hover:text-amber-300 transition-colors cursor-pointer'
+                    : 'text-zinc-500 hover:text-zinc-300 transition-colors cursor-pointer';
+                btn.title = somAlarmeAtivo
+                    ? 'Som do Alarme LIGADO (clique para silenciar)'
+                    : 'Som do Alarme SILENCIADO (clique para ligar)';
+            }
             if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
 
-            if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.register('sw.js').catch(err => console.warn('Service Worker não registrado:', err));
-            }
+        function alternarSomAlarme() {
+            somAlarmeAtivo = !somAlarmeAtivo;
+            localStorage.setItem('somAlarmeVigiVan', somAlarmeAtivo ? 'true' : 'false');
+            atualizarIconeSomAlarme();
+        }
 
-            const jaTemConta = localStorage.getItem('usuarioLogadoVigiVan') === 'true';
-            if (jaTemConta) {
-                localStorage.setItem('tutorialVigiVanVisto', 'true');
-                localStorage.setItem('notificacoesVigiVanRespondido', 'true');
-            }
+        function testarSomAlarme() {
+            tocarPulsoAlarme(true);
+        }
 
-            const jaViuTutorial = localStorage.getItem('tutorialVigiVanVisto');
-            const modalNotif = document.getElementById('modalNotificacao');
-            if (!jaTemConta && jaViuTutorial && !localStorage.getItem('notificacoesVigiVanRespondido') && modalNotif) {
-                modalNotif.classList.remove('hidden');
-            }
-
-            const nomeSalvo = localStorage.getItem('nomeMotorista');
-            const elNome = document.getElementById('nomeMotorista');
-            if (nomeSalvo && elNome) elNome.innerText = `Olá, ${nomeSalvo}!`;
-
-            const fotoSalva = localStorage.getItem('fotoPerfilReal');
-            const elFoto = document.getElementById('headerFotoReal');
-            const elIconeAnonimo = document.getElementById('headerIconeAnonimo');
-            if (fotoSalva && elFoto) {
-                elFoto.src = fotoSalva;
-                elFoto.classList.remove('hidden');
-                if (elIconeAnonimo) elIconeAnonimo.classList.add('hidden');
-            }
-
-            placasCadastradas = JSON.parse(localStorage.getItem('frotaPlacasVigiVan')) || ['ABC1D23', 'XYZ9K87'];
-            frotaDetalhada = JSON.parse(localStorage.getItem('frotaDetalhadaVigiVan')) || [];
+        function carregarFrotaDaContaAtiva() {
+            pararAlarmeEmergencia();
+            placasCadastradas = vvLerFrotaJSON('frotaPlacasVigiVan', ['ABC1D23', 'XYZ9K87']);
+            frotaDetalhada = vvLerFrotaJSON('frotaDetalhadaVigiVan', []);
+            estadoFrota = vvLerFrotaJSON('estadoFrotaVigiVan', {});
 
             const select = document.getElementById('selectVanFrota');
             const legenda = document.getElementById('legendaCoresFrota');
@@ -387,18 +423,49 @@
                 }
             });
 
-            if (placasCadastradas.length > 0) {
-                vanAtiva = placasCadastradas[0];
-            }
-
-            estadoFrota = JSON.parse(localStorage.getItem('estadoFrotaVigiVan')) || {};
+            vanAtiva = placasCadastradas.length > 0 ? placasCadastradas[0] : '';
             atualizarPainelUI();
 
             const placaEmAlerta = Object.keys(estadoFrota).find(p => estadoFrota[p] && estadoFrota[p].emergencia);
             if (placaEmAlerta) {
                 dispararAlarmeEmergencia(placaEmAlerta);
             }
+        }
 
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+            atualizarIconeSomAlarme();
+
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('sw.js').catch(err => console.warn('Service Worker não registrado:', err));
+            }
+
+            const jaTemConta = localStorage.getItem('usuarioLogadoVigiVan') === 'true';
+            if (jaTemConta) {
+                localStorage.setItem('tutorialVigiVanVisto', 'true');
+                localStorage.setItem('notificacoesVigiVanRespondido', 'true');
+            }
+
+            const jaViuTutorial = localStorage.getItem('tutorialVigiVanVisto');
+            const modalNotif = document.getElementById('modalNotificacao');
+            if (!jaTemConta && jaViuTutorial && !localStorage.getItem('notificacoesVigiVanRespondido') && modalNotif) {
+                modalNotif.classList.remove('hidden');
+            }
+
+            const nomeSalvo = localStorage.getItem('nomeMotorista');
+            const elNome = document.getElementById('nomeMotorista');
+            if (nomeSalvo && elNome) elNome.innerText = `Olá, ${nomeSalvo}!`;
+
+            const fotoSalva = localStorage.getItem('fotoPerfilReal');
+            const elFoto = document.getElementById('headerFotoReal');
+            const elIconeAnonimo = document.getElementById('headerIconeAnonimo');
+            if (fotoSalva && elFoto) {
+                elFoto.src = fotoSalva;
+                elFoto.classList.remove('hidden');
+                if (elIconeAnonimo) elIconeAnonimo.classList.add('hidden');
+            }
+
+            carregarFrotaDaContaAtiva();
             vvRenderizarTrocaConta();
         });
 
@@ -512,7 +579,8 @@
             if (typeof lucide !== 'undefined') lucide.createIcons();
         }
 
-        function tocarPulsoAlarme() {
+        function tocarPulsoAlarme(forcarTeste = false) {
+            if (!somAlarmeAtivo && !forcarTeste) return;
             try {
                 const AudioCtx = window.AudioContext || window.webkitAudioContext;
                 if (!AudioCtx) return;

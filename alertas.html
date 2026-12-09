@@ -183,6 +183,38 @@
             { nome: 'Marrom', hex: '#b45309', bg: 'rgba(180, 83, 9, 0.15)', border: 'rgba(180, 83, 9, 0.5)' },
         ];
 
+        // === ISOLAMENTO DE FROTA E ALERTAS POR CONTA ===
+        function vvEmailContaAtiva() {
+            return String(localStorage.getItem('emailMotorista') || 'motorista@vigivan.com').trim().toLowerCase();
+        }
+
+        function vvChaveConta(chaveBase) {
+            return `${vvEmailContaAtiva()}__${chaveBase}`;
+        }
+
+        function vvLerJSON(chaveBase, fallback) {
+            const chavePorConta = vvChaveConta(chaveBase);
+            const rawConta = localStorage.getItem(chavePorConta);
+            if (rawConta !== null) {
+                try { return JSON.parse(rawConta); } catch { return fallback; }
+            }
+            const rawLegado = localStorage.getItem(chaveBase);
+            if (rawLegado !== null) {
+                try {
+                    const parsed = JSON.parse(rawLegado);
+                    localStorage.setItem(chavePorConta, JSON.stringify(parsed));
+                    return parsed;
+                } catch { return fallback; }
+            }
+            return fallback;
+        }
+
+        function vvSalvarJSON(chaveBase, valor) {
+            const chavePorConta = vvChaveConta(chaveBase);
+            localStorage.setItem(chavePorConta, JSON.stringify(valor));
+            localStorage.setItem(chaveBase, JSON.stringify(valor));
+        }
+
         let filtroAtual = 'todos';
         let modoSelecaoAtivo = false;
         let idsSelecionados = [];
@@ -191,7 +223,7 @@
         document.addEventListener('DOMContentLoaded', () => {
             if (typeof lucide !== 'undefined') lucide.createIcons();
 
-            listaPlacas = JSON.parse(localStorage.getItem('frotaPlacasVigiVan')) || ['ABC1D23', 'XYZ9K87'];
+            listaPlacas = vvLerJSON('frotaPlacasVigiVan', ['ABC1D23', 'XYZ9K87']);
             carregarAlertas();
 
             const temaSalvo = localStorage.getItem('temaApp') || 'escuro';
@@ -225,7 +257,7 @@
             const container = document.getElementById('listaAlertasContainer');
             container.innerHTML = '';
 
-            let alertas = JSON.parse(localStorage.getItem('listaAlertasVigiVan')) || [];
+            let alertas = vvLerJSON('listaAlertasVigiVan', []);
 
             const alertasFiltrados = alertas.filter(item => {
                 if (filtroAtual === 'todos') return true;
@@ -333,7 +365,7 @@
         }
 
         function alternarSelecionarTodos(masterCheckbox) {
-            let alertas = JSON.parse(localStorage.getItem('listaAlertasVigiVan')) || [];
+            let alertas = vvLerJSON('listaAlertasVigiVan', []);
             const visiveis = alertas.filter(item => {
                 if (filtroAtual === 'todos') return true;
                 if (filtroAtual === 'sensor') return item.tipo === 'sensor';
@@ -373,10 +405,10 @@
         }
 
         function executarExclusaoSelecionados() {
-            let alertas = JSON.parse(localStorage.getItem('listaAlertasVigiVan')) || [];
+            let alertas = vvLerJSON('listaAlertasVigiVan', []);
             const novaLista = alertas.filter(item => !idsSelecionados.includes(item.id));
             
-            localStorage.setItem('listaAlertasVigiVan', JSON.stringify(novaLista));
+            vvSalvarJSON('listaAlertasVigiVan', novaLista);
             idsSelecionados = [];
             modoSelecaoAtivo = false;
             

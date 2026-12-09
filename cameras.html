@@ -102,14 +102,49 @@
 
     <script>
         const CORES_FROTA = [
-            { nome: 'Ciano', hex: '#00fdfd', bg: 'rgba(0, 253, 253, 0.15)', border: 'rgba(0, 253, 253, 0.5)' },
-            { nome: 'Azul', hex: '#38bdf8', bg: 'rgba(56, 189, 248, 0.15)', border: 'rgba(56, 189, 248, 0.5)' },
-            { nome: 'Branco', hex: '#f4f4f5', bg: 'rgba(244, 244, 245, 0.15)', border: 'rgba(244, 244, 245, 0.5)' },
-            { nome: 'Roxo', hex: '#a78bfa', bg: 'rgba(167, 139, 250, 0.15)', border: 'rgba(167, 139, 250, 0.5)' },
-            { nome: 'Laranja', hex: '#fb923c', bg: 'rgba(251, 146, 60, 0.15)', border: 'rgba(251, 146, 60, 0.5)' },
-            { nome: 'Rosa', hex: '#f472b6', bg: 'rgba(244, 114, 182, 0.15)', border: 'rgba(244, 114, 182, 0.5)' },
-            { nome: 'Marrom', hex: '#b45309', bg: 'rgba(180, 83, 9, 0.15)', border: 'rgba(180, 83, 9, 0.5)' },
-        ];
+    { nome: 'Ciano', hex: '#00fdfd', bg: 'rgba(0, 253, 253, 0.15)', border: 'rgba(0, 253, 253, 0.5)' },
+    { nome: 'Azul', hex: '#38bdf8', bg: 'rgba(56, 189, 248, 0.15)', border: 'rgba(56, 189, 248, 0.5)' },
+    { nome: 'Branco', hex: '#f4f4f5', bg: 'rgba(244, 244, 245, 0.15)', border: 'rgba(244, 244, 245, 0.5)' },
+    { nome: 'Roxo', hex: '#a78bfa', bg: 'rgba(167, 139, 250, 0.15)', border: 'rgba(167, 139, 250, 0.5)' },
+    { nome: 'Laranja', hex: '#fb923c', bg: 'rgba(251, 146, 60, 0.15)', border: 'rgba(251, 146, 60, 0.5)' },
+    { nome: 'Rosa', hex: '#f472b6', bg: 'rgba(244, 114, 182, 0.15)', border: 'rgba(244, 114, 182, 0.5)' },
+    { nome: 'Marrom', hex: '#b45309', bg: 'rgba(180, 83, 9, 0.15)', border: 'rgba(180, 83, 9, 0.5)' },
+    { nome: 'Esmeralda', hex: '#34d399', bg: 'rgba(52, 211, 153, 0.15)', border: 'rgba(52, 211, 153, 0.5)' },
+    { nome: 'Coral', hex: '#f87171', bg: 'rgba(248, 113, 113, 0.15)', border: 'rgba(248, 113, 113, 0.5)' },
+    { nome: 'Índigo', hex: '#818cf8', bg: 'rgba(129, 140, 248, 0.15)', border: 'rgba(129, 140, 248, 0.5)' },
+];
+
+        // === ISOLAMENTO DE FROTA POR CONTA ===
+        function vvEmailContaAtiva() {
+            return String(localStorage.getItem('emailMotorista') || 'motorista@vigivan.com').trim().toLowerCase();
+        }
+
+        function vvChaveConta(chaveBase) {
+            return `${vvEmailContaAtiva()}__${chaveBase}`;
+        }
+
+        function vvLerJSON(chaveBase, fallback) {
+            const chavePorConta = vvChaveConta(chaveBase);
+            const rawConta = localStorage.getItem(chavePorConta);
+            if (rawConta !== null) {
+                try { return JSON.parse(rawConta); } catch { return fallback; }
+            }
+            const rawLegado = localStorage.getItem(chaveBase);
+            if (rawLegado !== null) {
+                try {
+                    const parsed = JSON.parse(rawLegado);
+                    localStorage.setItem(chavePorConta, JSON.stringify(parsed));
+                    return parsed;
+                } catch { return fallback; }
+            }
+            return fallback;
+        }
+
+        function vvSalvarJSON(chaveBase, valor) {
+            const chavePorConta = vvChaveConta(chaveBase);
+            localStorage.setItem(chavePorConta, JSON.stringify(valor));
+            localStorage.setItem(chaveBase, JSON.stringify(valor));
+        }
 
         let listaPlacas = [];
         let estadoFrota = {};
@@ -120,8 +155,8 @@
         });
 
         function carregarDadosFrota() {
-            listaPlacas = JSON.parse(localStorage.getItem('frotaPlacasVigiVan')) || ['ABC1D23', 'XYZ9K87'];
-            estadoFrota = JSON.parse(localStorage.getItem('estadoFrotaVigiVan')) || {};
+            listaPlacas = vvLerJSON('frotaPlacasVigiVan', ['ABC1D23', 'XYZ9K87']);
+            estadoFrota = vvLerJSON('estadoFrotaVigiVan', {});
         }
 
         function renderizarCameras() {
@@ -205,9 +240,9 @@
                 tipo: 'camera'
             };
 
-            let listaAlertas = JSON.parse(localStorage.getItem('listaAlertasVigiVan')) || [];
+            let listaAlertas = vvLerJSON('listaAlertasVigiVan', []);
             listaAlertas.unshift(novoAlerta);
-            localStorage.setItem('listaAlertasVigiVan', JSON.stringify(listaAlertas));
+            vvSalvarJSON('listaAlertasVigiVan', listaAlertas);
 
             mostrarToast(`📸 Foto da Van ${placa} salva e enviada para Alertas!`);
         }

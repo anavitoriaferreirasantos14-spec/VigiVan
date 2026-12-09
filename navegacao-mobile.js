@@ -1,3 +1,140 @@
+// === GARANTIA IMEDIATA DE DADOS POR CONTA NO LOGIN E CARREGAMENTO ===
+(() => {
+    const CHAVES_CONTA = [
+        'frotaPlacasVigiVan',
+        'frotaDetalhadaVigiVan',
+        'estadoFrotaVigiVan',
+        'listaAlertasVigiVan',
+        'configVigiVanHardware',
+        'placaVan'
+    ];
+
+    const normalizarEmail = (email) => String(email || '').trim().toLowerCase();
+
+    function obterEmailDaUrlOuFormulario() {
+        try {
+            const params = new URLSearchParams(window.location.search);
+            const emailUrl = normalizarEmail(params.get('email'));
+            if (emailUrl && emailUrl.includes('@')) return emailUrl;
+        } catch {}
+
+        const inputEmail = document.querySelector('input[type="email"], #loginEmail, #email, input[name*="email" i], input[id*="email" i]');
+        if (inputEmail && inputEmail.value && inputEmail.value.includes('@')) {
+            return normalizarEmail(inputEmail.value);
+        }
+
+        return '';
+    }
+
+    const obterEmailAtivo = () => {
+        const doLogin = obterEmailDaUrlOuFormulario();
+        if (doLogin) return doLogin;
+
+        const direto = normalizarEmail(localStorage.getItem('emailMotorista'));
+        if (direto) return direto;
+
+        try {
+            const contas = JSON.parse(localStorage.getItem('vigivan_contas_salvas') || '[]');
+            if (Array.isArray(contas) && contas.length > 0 && contas[0].email) {
+                return normalizarEmail(contas[0].email);
+            }
+        } catch {}
+
+        return 'motorista@vigivan.com';
+    };
+
+    const setItemOriginal = localStorage.setItem.bind(localStorage);
+
+    function carregarFrotaDaConta(emailAlvo) {
+        const email = normalizarEmail(emailAlvo);
+        if (!email) return;
+
+        CHAVES_CONTA.forEach((chave) => {
+            const chaveIsolada = `${email}__${chave}`;
+            const salvoNaConta = localStorage.getItem(chaveIsolada);
+
+            if (salvoNaConta !== null) {
+                setItemOriginal(chave, salvoNaConta);
+            } else {
+                const padraoVazio = (chave === 'estadoFrotaVigiVan' || chave === 'configVigiVanHardware')
+                    ? '{}'
+                    : (chave === 'placaVan' ? '' : '[]');
+                setItemOriginal(chaveIsolada, padraoVazio);
+                setItemOriginal(chave, padraoVazio);
+            }
+        });
+    }
+
+    function salvarSnapshotContaAtual(emailAlvo) {
+        const email = normalizarEmail(emailAlvo);
+        if (!email) return;
+
+        CHAVES_CONTA.forEach((chave) => {
+            const valorAtual = localStorage.getItem(chave);
+            if (valorAtual !== null) {
+                setItemOriginal(`${email}__${chave}`, valorAtual);
+            }
+        });
+    }
+
+    // Intercepta setItem para manter cada conta isolada sem vazar entre logins
+    localStorage.setItem = function (chave, valor) {
+        if (chave === 'emailMotorista') {
+            const emailAnterior = obterEmailAtivo();
+            const novoEmail = normalizarEmail(valor);
+
+            if (emailAnterior && novoEmail && emailAnterior !== novoEmail) {
+                salvarSnapshotContaAtual(emailAnterior);
+            }
+
+            setItemOriginal(chave, valor);
+
+            if (novoEmail) {
+                carregarFrotaDaConta(novoEmail);
+            }
+            return;
+        }
+
+        setItemOriginal(chave, valor);
+
+        if (CHAVES_CONTA.includes(chave)) {
+            const email = obterEmailAtivo();
+            if (email) {
+                setItemOriginal(`${email}__${chave}`, String(valor));
+            }
+        }
+    };
+
+    // Garante que ao enviar/clicar no login o emailMotorista já seja aplicado antes do redirecionamento
+    function aplicarEmailDeLogin(alvo) {
+        const raiz = (alvo && alvo.closest && (alvo.closest('form') || alvo.closest('main') || alvo.closest('body'))) || document;
+        const campoEmail = raiz.querySelector('input[type="email"], #loginEmail, #email, input[name*="email" i], input[id*="email" i]');
+        if (!campoEmail || !campoEmail.value || !campoEmail.value.includes('@')) return;
+
+        const emailDigitado = normalizarEmail(campoEmail.value);
+        localStorage.setItem('emailMotorista', emailDigitado);
+        carregarFrotaDaConta(emailDigitado);
+    }
+
+    document.addEventListener('submit', (e) => {
+        aplicarEmailDeLogin(e.target);
+    }, true);
+
+    document.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[type="submit"], #btnEntrar, #btnLogin, [data-acao="login"]');
+        if (btn) {
+            aplicarEmailDeLogin(btn);
+        }
+    }, true);
+
+    // Carrega os dados da conta ativa ao abrir a página
+    carregarFrotaDaConta(obterEmailAtivo());
+
+    window.vvPrepararDadosDaConta = carregarFrotaDaConta;
+    window.vvEspelharAlteracoesNaContaAtiva = () => salvarSnapshotContaAtual(obterEmailAtivo());
+    window.addEventListener('beforeunload', () => salvarSnapshotContaAtual(obterEmailAtivo()));
+})();
+
 document.addEventListener('DOMContentLoaded', () => {
     document.body.classList.add('app-mobile-mode');
 
@@ -38,15 +175,19 @@ document.addEventListener('DOMContentLoaded', () => {
         { href: 'ajuda.html', icone: 'help-circle', label: 'Ajuda' }
     ];
 
-    const nomeBruto = (localStorage.getItem('nomeMotorista') || 'Ana').trim();
+    const nomeBruto = (localStorage.getItem('nomeMotorista') || 'Ana Vitória').trim();
     const primeiroNome = nomeBruto.split(/\s+/)[0] || 'Ana';
     const fotoSalva = localStorage.getItem('fotoPerfilReal');
 
+    const fecharPopoverContas = () => {
+        const popAtual = document.getElementById('vv2-account-popover');
+        if (popAtual) popAtual.style.display = 'none';
+    };
+
     const fecharMenuImediato = () => {
+        fecharPopoverContas();
         const drawerAtual = document.getElementById('appDrawer');
         const backdropAtual = document.getElementById('appDrawerBackdrop');
-        const popAtual = document.getElementById('vv-account-popover');
-        if (popAtual) popAtual.classList.add('hidden');
         if (drawerAtual) {
             drawerAtual.classList.remove('aberto');
             drawerAtual.style.opacity = '0';
@@ -92,9 +233,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 <a href="alertas.html" aria-label="Alertas" class="w-9 h-9 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 flex items-center justify-center text-zinc-300 hover:text-amber-400 transition-colors">
                     <i data-lucide="bell" class="w-4 h-4"></i>
                 </a>
-                <button type="button" id="btnSairTopbar" aria-label="Sair da conta" title="Sair da Conta" class="w-9 h-9 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 flex items-center justify-center text-red-400 hover:text-red-300 transition-colors cursor-pointer">
-                    <i data-lucide="log-out" class="w-4 h-4"></i>
-                </button>
             </div>
         `;
         shell.insertBefore(topbar, shell.firstChild);
@@ -158,37 +296,23 @@ document.addEventListener('DOMContentLoaded', () => {
                 </nav>
             </div>
 
-            <div class="pt-3 border-t border-zinc-800/70 space-y-2 relative" id="vv-drawer-footer">
+            <div class="pt-3 border-t border-zinc-800/70 space-y-2 relative" id="vv2-drawer-footer">
                 <button type="button" id="btnSairDrawer" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 font-bold text-xs transition-colors cursor-pointer">
                     <i data-lucide="log-out" class="w-4 h-4"></i>
                     <span>Sair da Conta</span>
                 </button>
 
-                <!-- Lista de contas (abre dentro da barra lateral) -->
-                <div id="vv-account-popover"
-                     class="hidden w-full bg-[#1f1f21] border border-zinc-700/80 rounded-2xl shadow-2xl p-1.5">
-                    <div id="vv-saved-accounts-list" class="max-h-52 overflow-y-auto space-y-0.5"></div>
-
-                    <div class="my-1 border-t border-zinc-700/70"></div>
-
-                    <button type="button" id="btnAdicionarContaMenu"
-                            class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium text-zinc-100 hover:bg-white/10 transition-colors text-left cursor-pointer">
-                        <span class="w-5 flex items-center justify-center text-lg leading-none text-zinc-200">+</span>
-                        <span>Adicionar conta</span>
-                    </button>
-                </div>
-
                 <!-- Cartão de conta EMBAIXO de Sair da Conta -->
-                <button type="button" id="vv-account-trigger"
+                <button type="button" id="vv2-account-trigger"
                         class="w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-2xl bg-[#1c1c1e] hover:bg-[#262629] border border-zinc-800 transition-colors text-left cursor-pointer">
                     <div class="flex items-center gap-2.5 min-w-0">
-                        <div id="vv-active-avatar"
+                        <div id="vv2-active-avatar"
                              class="w-8 h-8 rounded-full bg-[#389888] text-white font-semibold text-xs flex items-center justify-center shrink-0 overflow-hidden">
                             AV
                         </div>
                         <div class="min-w-0">
-                            <p id="vv-active-name" class="text-xs font-medium text-white truncate leading-tight">Ana Vitória</p>
-                            <p id="vv-active-email" class="text-[10px] text-zinc-400 truncate leading-tight mt-0.5">motorista@vigivan.com</p>
+                            <p id="vv2-active-name" class="text-xs font-medium text-white truncate leading-tight">Ana Vitória</p>
+                            <p id="vv2-active-email" class="text-[10px] text-zinc-400 truncate leading-tight mt-0.5">motorista@vigivan.com</p>
                         </div>
                     </div>
                     <i data-lucide="chevron-right" class="w-4 h-4 text-zinc-400 shrink-0"></i>
@@ -200,8 +324,94 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
         `;
 
+        const popover = document.createElement('div');
+        popover.id = 'vv2-account-popover';
+        popover.style.cssText = `
+            position: fixed;
+            width: 292px;
+            max-width: calc(100vw - 24px);
+            background: #1f1f21;
+            border: 1.5px solid rgba(251, 191, 36, 0.45);
+            border-radius: 20px;
+            padding: 8px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.95);
+            z-index: 10005;
+            display: none;
+        `;
+        popover.innerHTML = `
+            <div style="display: flex; align-items: center; gap: 10px; padding: 6px 8px 8px 8px; border-bottom: 1px solid rgba(255,255,255,0.09); margin-bottom: 6px;">
+                <img src="troca.png" alt="Mascote VigiVan" style="width: 38px; height: 38px; object-fit: contain; flex-shrink: 0;" onerror="this.style.display='none'">
+                <div style="min-width: 0; flex: 1;">
+                    <div style="font-size: 11px; font-weight: 800; color: #fbbf24;">Trocar de conta</div>
+                    <div style="font-size: 10px; color: #a1a1aa;">Toque para trocar ou no × para remover</div>
+                </div>
+            </div>
+
+            <div id="vv2-saved-accounts-list" class="vv2-scroll" style="max-height: 215px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px;"></div>
+
+            <div style="height: 1px; background: rgba(255,255,255,0.1); margin: 6px 0;"></div>
+
+            <button type="button" id="btnAdicionarContaMenu"
+                    style="width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.03); border: none; color: #f4f4f5; font-size: 13px; font-weight: 600; cursor: pointer; text-align: left;">
+                <span style="width: 20px; text-align: center; font-size: 18px; line-height: 1; color: #fbbf24;">+</span>
+                <span>Adicionar conta</span>
+            </button>
+        `;
+
+        // Remove restos de versões antigas (ids antigos e novos) antes de inserir
+        document.querySelectorAll('#vv-account-popover, #vv2-account-popover').forEach(el => el.remove());
+        document.querySelectorAll('#vv-saved-accounts-list, #vv2-saved-accounts-list').forEach(el => {
+            if (!popover.contains(el)) el.remove();
+        });
+
+        // Barra de rolagem escura e fina para a lista de contas
+        if (!document.getElementById('vv2-estilo-scroll')) {
+            const estilo = document.createElement('style');
+            estilo.id = 'vv2-estilo-scroll';
+            estilo.textContent = `
+                .vv2-scroll { scrollbar-width: thin; scrollbar-color: #52525b transparent; }
+                .vv2-scroll::-webkit-scrollbar { width: 6px; }
+                .vv2-scroll::-webkit-scrollbar-track { background: transparent; }
+                .vv2-scroll::-webkit-scrollbar-thumb { background: #52525b; border-radius: 999px; }
+            `;
+            document.head.appendChild(estilo);
+        }
+
         document.body.appendChild(backdrop);
         document.body.appendChild(drawer);
+        document.body.appendChild(popover);
+
+        const posicionarPopoverConta = (triggerEl) => {
+            if (!triggerEl) return;
+            popover.style.display = 'block';
+            popover.style.visibility = 'hidden';
+
+            const rect = triggerEl.getBoundingClientRect();
+            const popRect = popover.getBoundingClientRect();
+            const larguraPop = popRect.width || 292;
+            const alturaPop = popRect.height || 240;
+            const margem = 10;
+
+            let left = rect.right + margem;
+            let top = rect.bottom - alturaPop;
+
+            if (left + larguraPop > window.innerWidth - margem) {
+                left = rect.left;
+                top = rect.top - alturaPop - margem;
+            }
+
+            if (top < margem) top = margem;
+            if (top + alturaPop > window.innerHeight - margem) {
+                top = Math.max(margem, window.innerHeight - alturaPop - margem);
+            }
+            if (left < margem) left = margem;
+
+            popover.style.left = `${Math.round(left)}px`;
+            popover.style.top = `${Math.round(top)}px`;
+            popover.style.bottom = 'auto';
+            popover.style.right = 'auto';
+            popover.style.visibility = 'visible';
+        };
 
         const aplicarGeometria = () => {
             const noPc = window.innerWidth > 430;
@@ -217,8 +427,7 @@ document.addEventListener('DOMContentLoaded', () => {
             drawer.style.pointerEvents = aberto ? 'auto' : 'none';
             drawer.style.transform = aberto ? 'translateX(0)' : 'translateX(-110%)';
             if (!aberto) {
-                const pop = document.getElementById('vv-account-popover');
-                if (pop) pop.classList.add('hidden');
+                fecharPopoverContas();
             }
         };
 
@@ -228,8 +437,8 @@ document.addEventListener('DOMContentLoaded', () => {
             drawer.classList.add('aberto');
             backdrop.classList.add('aberto');
             atualizarEstadoDrawer(true);
-            if (typeof window.vvRenderizarTrocaConta === 'function') {
-                window.vvRenderizarTrocaConta();
+            if (typeof window.vvRenderizarContas === 'function') {
+                window.vvRenderizarContas();
             }
             if (typeof lucide !== 'undefined') {
                 lucide.createIcons();
@@ -257,6 +466,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         window.addEventListener('resize', () => {
             atualizarEstadoDrawer(drawer.classList.contains('aberto'));
+            const triggerAtual = document.getElementById('vv2-account-trigger');
+            if (popover.style.display === 'block' && triggerAtual) {
+                posicionarPopoverConta(triggerAtual);
+            }
         });
 
         topbar.querySelector('#btnAbrirDrawer').addEventListener('click', (e) => {
@@ -264,32 +477,41 @@ document.addEventListener('DOMContentLoaded', () => {
             e.stopPropagation();
             abrirMenu();
         });
-        topbar.querySelector('#btnSairTopbar').addEventListener('click', executarLogout);
         drawer.querySelector('#btnFecharDrawer').addEventListener('click', fecharMenu);
         drawer.querySelector('#btnSairDrawer').addEventListener('click', executarLogout);
         backdrop.addEventListener('click', fecharMenu);
 
-        drawer.querySelector('#vv-account-trigger').addEventListener('click', (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            const pop = document.getElementById('vv-account-popover');
-            if (pop) {
-                if (typeof window.vvRenderizarTrocaConta === 'function') {
-                    window.vvRenderizarTrocaConta();
+        document.addEventListener('click', (e) => {
+            const trigger = e.target.closest('#vv2-account-trigger');
+            if (trigger) {
+                e.preventDefault();
+                e.stopPropagation();
+                if (typeof window.vvRenderizarContas === 'function') {
+                    window.vvRenderizarContas();
                 }
-                pop.classList.toggle('hidden');
+                if (popover.style.display === 'block') {
+                    popover.style.display = 'none';
+                } else {
+                    posicionarPopoverConta(trigger);
+                }
+                return;
             }
-        });
 
-        drawer.querySelector('#btnAdicionarContaMenu').addEventListener('click', (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            window.location.href = 'login.html?novaConta=1';
+            if (e.target.closest('#btnAdicionarContaMenu')) {
+                e.preventDefault();
+                e.stopPropagation();
+                window.location.href = 'login.html?novaConta=1';
+                return;
+            }
+
+            if (popover.style.display === 'block' && !popover.contains(e.target)) {
+                popover.style.display = 'none';
+            }
         });
     }
 
-    if (typeof window.vvRenderizarTrocaConta === 'function') {
-        window.vvRenderizarTrocaConta();
+    if (typeof window.vvRenderizarContas === 'function') {
+        window.vvRenderizarContas();
     }
 
     if (typeof lucide !== 'undefined') {
@@ -297,50 +519,203 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
+// === ISOLAMENTO DE FROTA, SENSORES, ALERTAS E CONFIGS POR CONTA ===
+(() => {
+    const CHAVES_ISOLADAS = [
+        'frotaPlacasVigiVan',
+        'frotaDetalhadaVigiVan',
+        'estadoFrotaVigiVan',
+        'listaAlertasVigiVan',
+        'configVigiVanHardware',
+        'placaVan'
+    ];
+
+    const emailAtivo = () => String(localStorage.getItem('emailMotorista') || 'motorista@vigivan.com').trim().toLowerCase();
+    const chaveConta = (chaveBase) => `${emailAtivo()}__${chaveBase}`;
+
+    window.vvChaveConta = chaveConta;
+
+    window.vvLerDadosConta = (chaveBase, fallback = null) => {
+        const kConta = chaveConta(chaveBase);
+        const rawConta = localStorage.getItem(kConta);
+        if (rawConta !== null) {
+            try { return JSON.parse(rawConta); } catch { return rawConta; }
+        }
+        const rawLegado = localStorage.getItem(chaveBase);
+        if (rawLegado !== null) {
+            try {
+                const parsed = JSON.parse(rawLegado);
+                localStorage.setItem(kConta, JSON.stringify(parsed));
+                return parsed;
+            } catch {
+                localStorage.setItem(kConta, rawLegado);
+                return rawLegado;
+            }
+        }
+        return fallback;
+    };
+
+    window.vvSalvarDadosConta = (chaveBase, valor) => {
+        const kConta = chaveConta(chaveBase);
+        const texto = typeof valor === 'string' ? valor : JSON.stringify(valor);
+        localStorage.setItem(kConta, texto);
+        localStorage.setItem(chaveBase, texto);
+    };
+
+    // Sincroniza a visão ativa no localStorage para a conta selecionada
+    window.vvSincronizarFrotaContaAtiva = (emailNovo) => {
+        const emailAlvo = String(emailNovo || emailAtivo()).trim().toLowerCase();
+        CHAVES_ISOLADAS.forEach((chaveBase) => {
+            const kConta = `${emailAlvo}__${chaveBase}`;
+            const valorConta = localStorage.getItem(kConta);
+            if (valorConta !== null) {
+                localStorage.setItem(chaveBase, valorConta);
+            } else {
+                // Nova conta sem frota própria: inicia limpa sem herdar frota de outra conta
+                const valorVazio = chaveBase === 'frotaPlacasVigiVan' || chaveBase === 'frotaDetalhadaVigiVan' || chaveBase === 'listaAlertasVigiVan'
+                    ? '[]'
+                    : (chaveBase === 'estadoFrotaVigiVan' || chaveBase === 'configVigiVanHardware' ? '{}' : '');
+                localStorage.setItem(kConta, valorVazio);
+                localStorage.setItem(chaveBase, valorVazio);
+            }
+        });
+    };
+})();
+
 // === SISTEMA DE TROCA DE CONTAS ===
 (() => {
-    const IMAGEM_TROCA = 'mascote-troca.png';
+    const IMAGEM_TROCA = 'troca.png';
+    const CORES_CONTAS = ['#389888', '#f59e0b', '#3b82f6', '#ec4899', '#a855f7', '#10b981'];
     const ler = (chave) => localStorage.getItem(chave);
+    const mesmoEmail = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
+
+    function corDaConta(index, corSalva) {
+        if (corSalva) return corSalva;
+        return CORES_CONTAS[index % CORES_CONTAS.length];
+    }
+
+    function salvarListaContas(contas) {
+        try {
+            localStorage.setItem('vigivan_contas_salvas', JSON.stringify(contas));
+        } catch (erro) {
+            try {
+                const semFotos = contas.map(c => ({ ...c, foto: '' }));
+                localStorage.setItem('vigivan_contas_salvas', JSON.stringify(semFotos));
+            } catch (erro2) {
+                console.error('VigiVan: não foi possível salvar a lista de contas', erro2);
+            }
+        }
+    }
+
+    // Garante que cada conta tenha cor e etiqueta próprias (corrige contas antigas que ficaram todas iguais)
+    function normalizarContas(lista) {
+        const coresUsadas = new Set();
+        let mudou = false;
+
+        lista.forEach((c, i) => {
+            if (!c.cor || coresUsadas.has(c.cor)) {
+                const livre = CORES_CONTAS.find(cor => !coresUsadas.has(cor)) || CORES_CONTAS[i % CORES_CONTAS.length];
+                c.cor = livre;
+                mudou = true;
+            }
+            coresUsadas.add(c.cor);
+
+            if (!c.cargo || (c.cargo === 'Conta Principal' && i > 0)) {
+                c.cargo = i === 0 ? 'Conta Principal' : `Perfil ${i + 1}`;
+                mudou = true;
+            }
+        });
+
+        return mudou;
+    }
 
     function getContas() {
+        let lista = [];
         try {
-            const lista = JSON.parse(ler('vigivan_contas_salvas'));
-            // ignora registros incompletos deixados por versões antigas
-            return Array.isArray(lista)
-                ? lista.filter(c => c && typeof c.email === 'string' && c.nome)
+            const bruto = JSON.parse(ler('vigivan_contas_salvas'));
+            lista = Array.isArray(bruto)
+                ? bruto.filter(c => c && typeof c.email === 'string' && c.email.trim() && c.nome)
                 : [];
         } catch {
-            return [];
+            lista = [];
         }
+        if (normalizarContas(lista)) {
+            salvarListaContas(lista);
+        }
+        return lista;
     }
 
     function salvarConta(conta) {
-        if (!conta || !conta.email) return;
+        if (!conta || !conta.email || !conta.email.trim()) return;
+        const emailLimpo = conta.email.trim();
         const contas = getContas();
-        const i = contas.findIndex(c => c.email.toLowerCase() === conta.email.toLowerCase());
+        const i = contas.findIndex(c => mesmoEmail(c.email, emailLimpo));
+        const existente = i >= 0 ? contas[i] : null;
+
+        const outrasCores = contas.filter((_, idx) => idx !== i).map(c => c.cor);
+        const corLivre = CORES_CONTAS.find(cor => !outrasCores.includes(cor)) || CORES_CONTAS[contas.length % CORES_CONTAS.length];
+        const posicao = i >= 0 ? i + 1 : contas.length + 1;
+
+        const nomeLimpo = (conta.nome || (existente && existente.nome) || emailLimpo.split('@')[0] || 'Usuário').trim();
+        const item = {
+            nome: nomeLimpo,
+            email: emailLimpo,
+            foto: conta.foto || (existente && existente.foto) || '',
+            cargo: conta.cargo || (existente && existente.cargo) || (posicao === 1 ? 'Conta Principal' : `Perfil ${posicao}`),
+            cor: conta.cor || (existente && existente.cor) || corLivre
+        };
+
         if (i >= 0) {
-            contas[i] = { ...contas[i], ...conta };
+            contas[i] = { ...existente, ...item };
         } else {
-            contas.push(conta);
+            contas.push(item);
         }
-        localStorage.setItem('vigivan_contas_salvas', JSON.stringify(contas));
+        salvarListaContas(contas);
+        return item;
     }
 
-    const contaAtual = () => ({
-        nome: ler('nomeMotorista') || 'Ana Vitória',
-        email: ler('emailMotorista') || 'motorista@vigivan.com',
-        foto: ler('fotoPerfilReal') || ''
-    });
+    // Conta ativa: pega cor e etiqueta da lista salva (não força valores padrão que sobrescreviam tudo)
+    const contaAtual = () => {
+        const email = (ler('emailMotorista') || 'motorista@vigivan.com').trim();
+        const salva = getContas().find(c => mesmoEmail(c.email, email));
+        return {
+            nome: (ler('nomeMotorista') || (salva && salva.nome) || 'Ana Vitória').trim(),
+            email,
+            foto: ler('fotoPerfilReal') || (salva && salva.foto) || '',
+            cargo: salva ? salva.cargo : '',
+            cor: salva ? salva.cor : ''
+        };
+    };
 
     function ativarConta(conta) {
-        localStorage.setItem('nomeMotorista', conta.nome);
-        localStorage.setItem('emailMotorista', conta.email);
-        if (conta.foto) {
-            localStorage.setItem('fotoPerfilReal', conta.foto);
+        const emailAnterior = String(ler('emailMotorista') || '').trim().toLowerCase();
+        const salvo = salvarConta(conta) || conta;
+        const emailNovo = String(salvo.email || '').trim().toLowerCase();
+
+        // Salva o snapshot da frota da conta anterior antes de trocar
+        if (emailAnterior && emailAnterior !== emailNovo) {
+            ['frotaPlacasVigiVan', 'frotaDetalhadaVigiVan', 'estadoFrotaVigiVan', 'listaAlertasVigiVan', 'configVigiVanHardware', 'placaVan'].forEach((chaveBase) => {
+                const atual = localStorage.getItem(chaveBase);
+                if (atual !== null) {
+                    localStorage.setItem(`${emailAnterior}__${chaveBase}`, atual);
+                }
+            });
+        }
+
+        localStorage.setItem('nomeMotorista', salvo.nome);
+        localStorage.setItem('emailMotorista', salvo.email);
+        if (salvo.cargo) localStorage.setItem('cargoMotorista', salvo.cargo);
+        if (salvo.cor) localStorage.setItem('corContaAtual', salvo.cor);
+        if (salvo.foto) {
+            try { localStorage.setItem('fotoPerfilReal', salvo.foto); } catch (erro) { /* sem espaço */ }
         } else {
             localStorage.removeItem('fotoPerfilReal');
         }
         localStorage.setItem('usuarioLogadoVigiVan', 'true');
+
+        if (typeof window.vvSincronizarFrotaContaAtiva === 'function') {
+            window.vvSincronizarFrotaContaAtiva(salvo.email);
+        }
     }
 
     function iniciais(nome) {
@@ -348,7 +723,6 @@ document.addEventListener('DOMContentLoaded', () => {
         return (p.length === 1 ? p[0].slice(0, 2) : p[0][0] + p[p.length - 1][0]).toUpperCase();
     }
 
-    // Evita que um texto digitado vire código na tela
     const limpar = (texto) => String(texto)
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
@@ -356,41 +730,54 @@ document.addEventListener('DOMContentLoaded', () => {
         .replace(/"/g, '&quot;');
 
     const avatar = (c) => c.foto
-        ? `<img src="${limpar(c.foto)}" alt="" class="w-full h-full object-cover">`
+        ? `<img src="${limpar(c.foto)}" alt="" style="width:100%;height:100%;object-fit:cover;">`
         : limpar(iniciais(c.nome));
 
-    // Guarda a conta quando alguém faz login
-    document.addEventListener('submit', (e) => {
-        const campo = e.target.querySelector('#loginEmail');
-        if (!campo || !campo.value.trim()) return;
+    function capturarLoginSeHouverEmail(alvo) {
+        const raiz = (alvo && alvo.closest && (alvo.closest('form') || alvo.closest('main') || alvo.closest('body'))) || document;
+        const campoEmail = raiz.querySelector('input[type="email"], #loginEmail, #email, input[name*="email" i], input[id*="email" i]');
+        if (!campoEmail || !campoEmail.value || !campoEmail.value.includes('@')) return;
 
-        const email = campo.value.trim();
-        const adicionando = new URLSearchParams(window.location.search).has('novaConta');
-        const primeiraVez = !adicionando && !ler('emailMotorista');
-        if (!primeiraVez) salvarConta(contaAtual());
+        const email = campoEmail.value.trim();
+        const campoNome = raiz.querySelector('#loginNome, #nome, input[name*="nome" i], input[id*="nome" i]');
+        const nomeDigitado = campoNome && campoNome.value.trim() ? campoNome.value.trim() : '';
 
-        const existente = getContas().find(c => c.email.toLowerCase() === email.toLowerCase());
-        const conta = existente || {
-            nome: (primeiraVez && ler('nomeMotorista')) || email.split('@')[0],
+        const contas = getContas();
+        const existente = contas.find(c => mesmoEmail(c.email, email));
+        const contaNova = existente || {
+            nome: nomeDigitado || email.split('@')[0],
             email,
-            foto: (primeiraVez && ler('fotoPerfilReal')) || ''
+            foto: '',
+            cargo: '',
+            cor: ''
         };
-        ativarConta(conta);
-        salvarConta(conta);
+
+        ativarConta(contaNova);
+    }
+
+    document.addEventListener('submit', (e) => {
+        capturarLoginSeHouverEmail(e.target);
     }, true);
 
-    // Janela "Tem certeza?" com o mascote
+    document.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[type="submit"], #btnEntrar, #btnLogin, [data-acao="login"]');
+        if (btn) {
+            setTimeout(() => capturarLoginSeHouverEmail(btn), 0);
+        }
+    }, true);
+
     function confirmarTroca(conta) {
-        if (document.getElementById('modalTrocaConta')) return;
+        const anterior = document.getElementById('modalTrocaConta');
+        if (anterior) anterior.remove();
 
         const fundo = document.createElement('div');
         fundo.id = 'modalTrocaConta';
         fundo.style.cssText = 'position:fixed;inset:0;z-index:10010;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.85);';
         fundo.innerHTML = `
             <div role="dialog" aria-modal="true" style="width:100%;max-width:330px;max-height:100%;overflow-y:auto;background:#18181b;border:1px solid rgba(251,191,36,.4);border-radius:24px;padding:22px;text-align:center;color:#fff;">
-                <img src="${IMAGEM_TROCA}" alt="Mascote VigiVan" style="width:160px;max-width:60%;margin:0 auto 8px;display:block;">
+                <img src="${IMAGEM_TROCA}" alt="Mascote VigiVan" style="width:160px;max-width:60%;margin:0 auto 8px;display:block;" onerror="this.src='viko.png'">
                 <h3 style="font-size:18px;font-weight:800;margin:0 0 6px;">Tem certeza?</h3>
-                <p style="font-size:13px;color:#a1a1aa;margin:0 0 18px;">Você vai trocar para a conta de <strong id="nomeTroca" style="color:#fbbf24;"></strong>.</p>
+                <p style="font-size:13px;color:#a1a1aa;margin:0 0 18px;">Você vai abrir o painel na conta de <strong id="nomeTroca" style="color:#fbbf24;"></strong>.</p>
                 <div style="display:flex;gap:10px;">
                     <button type="button" id="btnCancelarTroca" style="flex:1;padding:12px;border:0;border-radius:12px;background:#27272a;color:#d4d4d8;font-weight:700;cursor:pointer;">Cancelar</button>
                     <button type="button" id="btnConfirmarTroca" style="flex:1;padding:12px;border:0;border-radius:12px;background:#fbbf24;color:#000;font-weight:800;cursor:pointer;">Sim, trocar</button>
@@ -399,51 +786,194 @@ document.addEventListener('DOMContentLoaded', () => {
 
         document.body.appendChild(fundo);
         fundo.querySelector('#nomeTroca').textContent = conta.nome;
-        fundo.querySelector('#btnCancelarTroca').onclick = () => fundo.remove();
-        fundo.querySelector('#btnConfirmarTroca').onclick = () => {
+        fundo.querySelector('#btnCancelarTroca').onclick = (e) => { e.stopPropagation(); fundo.remove(); };
+        fundo.querySelector('#btnConfirmarTroca').onclick = (e) => {
+            e.stopPropagation();
             ativarConta(conta);
-            window.location.reload();
+            window.location.href = 'painel.html';
         };
     }
 
-    window.vvSalvarContaNaLista = salvarConta;
+    function confirmarRemocaoConta(index) {
+        const contas = getContas();
+        const conta = contas[index];
+        if (!conta) return;
 
-    window.vvSelecionarConta = (i) => {
-        const conta = getContas()[i];
-        if (!conta || conta.email.toLowerCase() === contaAtual().email.toLowerCase()) return;
+        const anterior = document.getElementById('modalRemoverConta');
+        if (anterior) anterior.remove();
+
+        const fundo = document.createElement('div');
+        fundo.id = 'modalRemoverConta';
+        fundo.style.cssText = 'position:fixed;inset:0;z-index:10012;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.85);';
+        fundo.innerHTML = `
+            <div role="dialog" aria-modal="true" style="width:100%;max-width:330px;max-height:100%;overflow-y:auto;background:#18181b;border:1px solid rgba(248,113,113,.45);border-radius:24px;padding:22px;text-align:center;color:#fff;">
+                <div style="width:44px;height:44px;border-radius:14px;background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.35);color:#f87171;font-size:18px;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;">×</div>
+                <h3 style="font-size:17px;font-weight:800;margin:0 0 6px;">Remover conta?</h3>
+                <p style="font-size:12px;color:#a1a1aa;margin:0 0 18px;line-height:1.45;">A conta de <strong style="color:#fff;">${limpar(conta.nome)}</strong> <span style="color:#71717a;">(${limpar(conta.email)})</span> será removida da lista salva.</p>
+                <div style="display:flex;gap:10px;">
+                    <button type="button" id="btnCancelarRemocao" style="flex:1;padding:11px;border:0;border-radius:12px;background:#27272a;color:#d4d4d8;font-weight:700;font-size:12px;cursor:pointer;">Cancelar</button>
+                    <button type="button" id="btnConfirmarRemocao" style="flex:1;padding:11px;border:0;border-radius:12px;background:#ef4444;color:#fff;font-weight:800;font-size:12px;cursor:pointer;">Apagar</button>
+                </div>
+            </div>`;
+
+        document.body.appendChild(fundo);
+        fundo.querySelector('#btnCancelarRemocao').onclick = (e) => { e.stopPropagation(); fundo.remove(); };
+        fundo.querySelector('#btnConfirmarRemocao').onclick = (e) => {
+            e.stopPropagation();
+            const atual = contaAtual();
+            const eraAtiva = mesmoEmail(conta.email, atual.email);
+            const restantes = getContas().filter(c => !mesmoEmail(c.email, conta.email));
+            salvarListaContas(restantes);
+            fundo.remove();
+
+            if (eraAtiva) {
+                if (restantes.length > 0) {
+                    // Passa para a próxima conta disponível
+                    ativarConta(restantes[0]);
+                    window.location.reload();
+                } else {
+                    // Era a última conta: encerra a sessão em vez de recriar a conta sozinha
+                    localStorage.removeItem('nomeMotorista');
+                    localStorage.removeItem('emailMotorista');
+                    localStorage.removeItem('fotoPerfilReal');
+                    localStorage.removeItem('cargoMotorista');
+                    localStorage.removeItem('corContaAtual');
+                    localStorage.removeItem('usuarioLogadoVigiVan');
+                    window.location.replace('login.html');
+                }
+                return;
+            }
+
+            window.vvRenderizarContas();
+        };
+    }
+
+    function selecionarConta(i) {
+        const contas = getContas();
+        const conta = contas[i];
+        if (!conta) return;
+        const pop = document.getElementById('vv2-account-popover');
+        if (pop) pop.style.display = 'none';
+
+        if (mesmoEmail(conta.email, contaAtual().email)) {
+            if (!window.location.pathname.endsWith('painel.html')) {
+                window.location.href = 'painel.html';
+            }
+            return;
+        }
         confirmarTroca(conta);
+    }
+
+    window.vvSalvarContaNaLista = salvarConta;
+    window.vvRegistrarConta = (nome, email, cargo, cor) => {
+        salvarConta({ nome, email, cargo, cor });
+        window.vvRenderizarContas();
     };
 
-    window.vvRenderizarTrocaConta = () => {
-        const lista = document.getElementById('vv-saved-accounts-list');
-        if (!lista) return;
-
-        const atual = contaAtual();
-        salvarConta(atual);
-
-        document.getElementById('vv-active-avatar').innerHTML = avatar(atual);
-        document.getElementById('vv-active-name').textContent = atual.nome;
-        document.getElementById('vv-active-email').textContent = atual.email;
-
-        lista.innerHTML = getContas().map((c, i) => `
-            <button type="button" onclick="window.vvSelecionarConta(${i})" class="w-full flex items-center gap-2.5 px-2 py-2 rounded-xl hover:bg-white/10 transition-colors text-left cursor-pointer">
-                <span class="w-8 h-8 rounded-full bg-[#389888] text-white font-semibold text-xs flex items-center justify-center shrink-0 overflow-hidden">${avatar(c)}</span>
-                <span class="min-w-0 flex-1">
-                    <span class="block text-xs font-medium text-white truncate">${limpar(c.nome)}</span>
-                    <span class="block text-[10px] text-zinc-400 truncate">${limpar(c.email)}</span>
-                </span>
-                ${c.email.toLowerCase() === atual.email.toLowerCase() ? '<span class="text-white text-sm font-bold shrink-0">✓</span>' : ''}
-            </button>
-        `).join('');
+    window.vvRemoverConta = (event, i) => {
+        if (event) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+        confirmarRemocaoConta(i);
     };
 
+    window.vvSelecionarConta = selecionarConta;
+
+    // Cliques da lista de contas (delegação: funciona mesmo depois de redesenhar a lista)
     document.addEventListener('click', (e) => {
-        const footer = document.getElementById('vv-drawer-footer');
-        const pop = document.getElementById('vv-account-popover');
-        if (footer && pop && !footer.contains(e.target)) {
-            pop.classList.add('hidden');
+        const alvo = e.target.closest('[data-vv-acao]');
+        if (!alvo || !alvo.closest('#vv2-account-popover')) return;
+
+        const idx = Number(alvo.dataset.vvIdx);
+        if (Number.isNaN(idx)) return;
+
+        e.preventDefault();
+        e.stopPropagation();
+
+        if (alvo.dataset.vvAcao === 'remover') {
+            confirmarRemocaoConta(idx);
+        } else if (alvo.dataset.vvAcao === 'selecionar') {
+            selecionarConta(idx);
         }
     });
+
+    window.vvRenderizarContas = () => {
+        const lista = document.querySelector('#vv2-account-popover #vv2-saved-accounts-list');
+        if (!lista) return;
+
+        // Só registra a conta ativa se houver sessão aberta (evita recriar conta removida)
+        if (ler('usuarioLogadoVigiVan') === 'true') {
+            const atualBruta = contaAtual();
+            salvarConta(atualBruta);
+        }
+
+        const atual = contaAtual();
+        const contas = getContas();
+
+        const elAvatar = document.getElementById('vv2-active-avatar');
+        const elNome = document.getElementById('vv2-active-name');
+        const elEmail = document.getElementById('vv2-active-email');
+
+        if (elAvatar) {
+            elAvatar.innerHTML = avatar(atual);
+            elAvatar.style.background = atual.cor || '#389888';
+        }
+        if (elNome) elNome.textContent = atual.nome;
+        if (elEmail) elEmail.textContent = atual.email;
+
+        lista.innerHTML = contas.map((c, i) => {
+            const ativa = mesmoEmail(c.email, atual.email);
+            const cor = corDaConta(i, c.cor);
+            const rotulo = c.cargo || (ativa ? 'Conectada' : `Conta #${i + 1}`);
+
+            return `
+                <div style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 8px;border-radius:14px;background:${ativa ? 'rgba(251,191,36,0.12)' : 'rgba(255,255,255,0.03)'};border:1px solid ${ativa ? cor : 'rgba(255,255,255,0.06)'};color:#fff;">
+                    <button type="button" data-vv-acao="selecionar" data-vv-idx="${i}"
+                            style="flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:8px;background:transparent;border:none;color:#fff;cursor:pointer;text-align:left;padding:0;">
+                        <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
+                            <span style="width:30px;height:30px;border-radius:9999px;background:${cor};color:#fff;font-weight:700;font-size:11px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;box-shadow:0 0 0 2px ${cor}44;">
+                                ${avatar(c)}
+                            </span>
+                            <div style="min-width:0;flex:1;">
+                                <div style="display:flex;align-items:center;gap:5px;">
+                                    <span style="font-size:12px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${limpar(c.nome)}</span>
+                                    <span style="font-size:9px;font-weight:800;padding:1px 5px;border-radius:999px;background:${cor}26;color:${cor};border:1px solid ${cor}66;white-space:nowrap;flex-shrink:0;">
+                                        ${limpar(rotulo)}
+                                    </span>
+                                </div>
+                                <div style="font-size:10px;color:#a1a1aa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${limpar(c.email)}</div>
+                            </div>
+                        </div>
+                        ${ativa ? `<span style="color:#fbbf24;font-size:13px;font-weight:800;flex-shrink:0;">✓</span>` : ''}
+                    </button>
+
+                    <button type="button" title="Remover conta" aria-label="Remover conta"
+                            data-vv-acao="remover" data-vv-idx="${i}"
+                            style="width:24px;height:24px;border-radius:8px;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.25);color:#f87171;font-size:13px;font-weight:800;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;">
+                        ×
+                    </button>
+                </div>
+            `;
+        }).join('');
+    };
+
+    // Compatibilidade: se alguma página ainda chamar o nome antigo, redireciona para a versão nova
+    try {
+        Object.defineProperty(window, 'vvRenderizarTrocaConta', {
+            configurable: true,
+            get: () => window.vvRenderizarContas,
+            set: () => { /* ignora versões antigas que tentam sobrescrever */ }
+        });
+    } catch (erro) {
+        window.vvRenderizarTrocaConta = window.vvRenderizarContas;
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => window.vvRenderizarContas());
+    } else {
+        window.vvRenderizarContas();
+    }
 })();
 
 // Substitui o alert nativo do navegador por um aviso estilizado no formato do app (430px)
@@ -857,7 +1387,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 color: #f4f4f5;
             `;
             toast.innerHTML = `
-                <img src="${MIDIA_ONLINE}" alt="Viko online" style="width: 42px; height: 42px; object-fit: contain; flex-shrink: 0;" onerror="this.onerror=null;this.src='viko.png'">
+                <img src="${MIDIA_ONLINE}" alt="Viko online" style="width: 42px; height: 42px; object-fit: contain; flex-shrink: 0;" onerror="this.src='viko.png'">
                 <div style="text-align: left; min-width: 0; flex: 1;">
                     <div style="font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #34d399;">Conexão Restaurada</div>
                     <div style="font-size: 12px; font-weight: 700; color: #ffffff;">A internet voltou! O Viko já reconectou.</div>
@@ -905,7 +1435,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             overlay.innerHTML = `
                 <div style="width: 100%; background: #18181b; border: 1.5px solid rgba(251, 191, 36, 0.35); border-radius: 28px; padding: 24px 20px; text-align: center; color: #f4f4f5; box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9);">
-                    <img src="${MIDIA_OFFLINE}" alt="Sem internet" style="width: 112px; height: 112px; object-fit: contain; margin: 0 auto 12px auto;" onerror="this.onerror=null;this.src='viko.png'">
+                    <img src="${MIDIA_OFFLINE}" alt="Sem internet" style="width: 112px; height: 112px; object-fit: contain; margin: 0 auto 12px auto;" onerror="this.src='viko.png'">
                     <div style="font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.16em; color: #fbbf24; margin-bottom: 6px;">Modo Offline</div>
                     <h3 style="margin: 0 0 8px 0; font-size: 18px; font-weight: 800; color: #ffffff;">Sem conexão com a internet</h3>
                     <p style="margin: 0 0 18px 0; font-size: 12px; line-height: 1.5; color: #a1a1aa;">Verifique seu Wi-Fi ou dados móveis. Assim que a conexão voltar, o VigiVan reconecta automaticamente.</p>
